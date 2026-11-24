@@ -11,11 +11,17 @@ from pathlib import Path
 from typing import Dict, Any, List
 
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 class TestRunner:
     """Executes pytest suites and parses the execution feedback."""
 
     def __init__(self, target_path: str = "benchmarks/calculator"):
-        self.target_path = Path(target_path)
+        p = Path(target_path)
+        if not p.is_absolute():
+            self.target_path = (PROJECT_ROOT / p).resolve()
+        else:
+            self.target_path = p.resolve()
 
     def run(self, timeout_seconds: int = 30) -> Dict[str, Any]:
         """

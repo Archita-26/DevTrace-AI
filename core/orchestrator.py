@@ -24,7 +24,11 @@ class DevTraceOrchestrator:
     """Master controller that executes the closed-loop auto-repair workflow."""
 
     def __init__(self, target_dir: str = "benchmarks/calculator"):
-        self.target_dir = Path(target_dir)
+        p = Path(target_dir)
+        if not p.is_absolute():
+            self.target_dir = (PROJECT_ROOT / p).resolve()
+        else:
+            self.target_dir = p.resolve()
         self.test_runner = TestRunner(str(self.target_dir))
         self.fix_engine = AIFixEngine()
 
@@ -51,7 +55,7 @@ class DevTraceOrchestrator:
             return {"status": "SUCCESS", "message": "All tests already pass.", "retries": 0}
 
         print(f"❌ Tests Failed: {initial_test['failed']} failed, {initial_test['passed']} passed.")
-        failure = initial_test["failures"][0]
+        failure = initial_test["failures"][0] if initial_test.get("failures") else {"test_name": "AssertionFailure", "traceback": initial_test.get("raw_output", "")}
         failing_test_name = failure["test_name"]
         traceback_text = failure["traceback"]
         print(f"   Target Error: {failing_test_name}")
@@ -132,8 +136,14 @@ class DevTraceOrchestrator:
         for file_path in py_files:
             parser = ASTParser(str(file_path))
             parsed = parser.parse()
-            for fn in parsed["functions"]:
-                # Check if function name appears in test name or traceback
+            
+            # Combine both top-level functions and class methods
+            all_callables = list(parsed.get("functions", []))
+            for cls in parsed.get("classes", []):
+                all_callables.extend(cls.get("methods", []))
+
+            for fn in all_callables:
+                # Check if function/method name appears in test name or traceback
                 if fn["name"] in test_name or fn["name"] in traceback_text:
                     return {
                         "file_path": str(file_path),
@@ -144,10 +154,13 @@ class DevTraceOrchestrator:
         if py_files:
             parser = ASTParser(str(py_files[0]))
             parsed = parser.parse()
-            if parsed["functions"]:
+            all_callables = list(parsed.get("functions", []))
+            for cls in parsed.get("classes", []):
+                all_callables.extend(cls.get("methods", []))
+            if all_callables:
                 return {
                     "file_path": str(py_files[0]),
-                    "function_name": parsed["functions"][-1]["name"],
+                    "function_name": all_callables[-1]["name"],
                 }
 
         return None

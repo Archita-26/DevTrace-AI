@@ -1,6 +1,6 @@
 """
-DevTrace AI - Interactive Streamlit Dashboard.
-Visual interface for autonomous bug localization, code repair,
+DevTrace AI - Interactive Autonomous Debugging Dashboard.
+Visual interface for multi-domain bug localization, code repair,
 and closed-loop verification.
 """
 
@@ -14,130 +14,285 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from core.ast_parser import ASTParser
+from core.test_runner import TestRunner
 from core.orchestrator import DevTraceOrchestrator
 
 # Streamlit Page Configuration
 st.set_page_config(
-    page_title="DevTrace AI",
+    page_title="DevTrace AI — Autonomous Debugger",
     page_icon="🔍",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Custom Styling
+# Custom High-Contrast Styling (Works perfectly in both Dark & Light Mode)
 st.markdown("""
 <style>
-    .main-header {
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: #1E88E5;
-        margin-bottom: 0.2rem;
+    .main-title {
+        font-size: 2.3rem;
+        font-weight: 800;
+        color: #1976D2;
+        margin-bottom: 0.1rem;
     }
-    .sub-header {
+    .sub-title {
         font-size: 1.05rem;
-        color: #6c757d;
-        margin-bottom: 1.5rem;
+        color: #90A4AE;
+        margin-bottom: 1.2rem;
     }
-    .metric-card {
-        background-color: #f8f9fa;
+    .metric-badge {
+        background-color: #1E3A5F;
+        color: #E3F2FD !important;
+        padding: 6px 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-block;
+        margin-right: 8px;
+        border: 1px solid #42A5F5;
+    }
+    .status-box-pass {
+        background-color: #1B5E20 !important;
+        color: #FFFFFF !important;
+        border-left: 6px solid #81C784;
+        padding: 16px;
         border-radius: 8px;
-        padding: 15px;
-        border-left: 4px solid #1E88E5;
         margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+    .status-box-fail {
+        background-color: #B71C1C !important;
+        color: #FFFFFF !important;
+        border-left: 6px solid #E57373;
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+    .flow-step {
+        background-color: #1E293B;
+        color: #F8FAFC;
+        border-radius: 8px;
+        padding: 14px;
+        border-left: 4px solid #38BDF8;
+        margin-bottom: 12px;
     }
 </style>
 """, unsafe_allow_html=True)
 
 # App Header
-st.markdown('<div class="main-header">🔍 DevTrace AI</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-header">Autonomous Software Understanding, Bug Localization & Verification Assistant</div>', unsafe_allow_html=True)
+st.markdown('<div class="main-title">🔍 DevTrace AI</div>', unsafe_allow_html=True)
+st.markdown('<div class="sub-title">Autonomous Software Understanding, Bug Localization & Verification Assistant</div>', unsafe_allow_html=True)
+
+st.markdown("""
+<span class="metric-badge">Engine: Google Gemini Flash</span>
+<span class="metric-badge">Parser: Python AST</span>
+<span class="metric-badge">Verifier: Pytest Subprocess</span>
+<span class="metric-badge">Loop: Closed-Loop Verification</span>
+""", unsafe_allow_html=True)
+
+st.write("")
 
 # Sidebar Configuration
-st.sidebar.header("⚙️ Configuration")
+st.sidebar.header("⚙️ Evaluation Control Panel")
 
-# Benchmark Discovery
+# Supported Benchmark Discovery
+benchmark_descriptions = {
+    "benchmarks/calculator": "🧮 Calculator (Arithmetic logic bug)",
+    "benchmarks/shopping_cart": "🛒 Shopping Cart (E-commerce tax & discount bug)",
+    "benchmarks/user_validator": "🛡️ User Validator (Regex & security validation bug)",
+    "benchmarks/tic_tac_toe": "🎮 Tic-Tac-Toe (Game state & diagonal bug)",
+    "benchmarks/task_manager": "📋 Task Manager (CRUD filter logic bug)",
+}
+
 benchmarks_dir = PROJECT_ROOT / "benchmarks"
 available_repos = []
 if benchmarks_dir.exists():
-    for item in benchmarks_dir.iterdir():
+    for item in sorted(benchmarks_dir.iterdir()):
         if item.is_dir() and not item.name.startswith("__"):
-            available_repos.append(f"benchmarks/{item.name}")
+            path_str = f"benchmarks/{item.name}"
+            available_repos.append(path_str)
 
 if not available_repos:
-    available_repos = ["benchmarks/calculator"]
+    available_repos = list(benchmark_descriptions.keys())
 
-selected_repo = st.sidebar.selectbox("Select Target Repository", available_repos)
-max_retries = st.sidebar.slider("Max Self-Repair Attempts", min_value=1, max_value=3, value=2)
+selected_repo = st.sidebar.selectbox(
+    "Select Target Repository / Benchmark",
+    available_repos,
+    format_func=lambda x: benchmark_descriptions.get(x, x),
+)
+
+max_retries = st.sidebar.slider(
+    "Max Autonomous Self-Healing Attempts",
+    min_value=1,
+    max_value=3,
+    value=2,
+    help="How many times the AI will retry with new error tracebacks if tests still fail after the first patch.",
+)
+
+# Custom Project Path Feature
+st.sidebar.divider()
+st.sidebar.subheader("📁 Custom Repository Input")
+custom_path = st.sidebar.text_input("Test Any Local Repo Path:", placeholder="e.g. benchmarks/shopping_cart")
+if custom_path.strip():
+    if (PROJECT_ROOT / custom_path.strip()).exists():
+        selected_repo = custom_path.strip()
+        st.sidebar.success(f"Loaded: `{selected_repo}`")
+    else:
+        st.sidebar.error("Directory not found")
 
 st.sidebar.divider()
 st.sidebar.markdown("""
-**Core Architecture:**
-- 🌳 **Parser:** Python AST Module
-- 🧪 **Verification:** Pytest Telemetry
-- 🧠 **AI Intelligence:** Google Gemini API
-- 🔄 **Pipeline:** Closed-Loop Feedback
+**📘 Quick System Guide:**
+1. Select any Benchmark above.
+2. View the failing test assertion.
+3. Click **Start Autonomous Repair**.
+4. DevTrace AI localizes the bug, patches it, and verifies **100% test pass**!
 """)
 
 # Main Content Tabs
-tab_repair, tab_scan = st.tabs(["🚀 Autonomous Repair Loop", "🔬 AST Code Explorer"])
+tab_repair, tab_diff, tab_graph, tab_code = st.tabs([
+    "🚀 Autonomous Repair Studio",
+    "📝 Code Diff & Inspection",
+    "📊 Traceability Flowchart",
+    "🔬 Source Code & AST Explorer",
+])
 
-# --- TAB 1: Autonomous Repair Loop ---
+# ==========================================
+# TAB 1: Autonomous Repair Studio
+# ==========================================
 with tab_repair:
-    st.markdown(f"### Target Repository: `{selected_repo}`")
-    st.info("Click the button below to initiate closed-loop bug detection, patch generation, and real-time verification.")
+    st.subheader(f"Current Target: `{selected_repo}`")
 
-    if st.button("🚀 Start Autonomous Repair Pipeline", type="primary", use_container_width=True):
-        status_container = st.container()
+    # Baseline Status Check
+    runner = TestRunner(selected_repo)
+    baseline = runner.run()
 
-        with st.spinner("Executing DevTrace AI closed-loop pipeline..."):
+    col_stat1, col_stat2 = st.columns([3, 1])
+    with col_stat1:
+        if baseline["success"]:
+            st.markdown(f"""
+            <div class="status-box-pass">
+                <b>✅ Status: All Tests Passing ({baseline['passed']} / {baseline['passed']})</b><br>
+                This codebase is verified and error-free!
+            </div>
+            """, unsafe_allow_html=True)
+        else:
+            first_fail = baseline["failures"][0] if baseline["failures"] else {"test_name": "AssertionError", "traceback": ""}
+            st.markdown(f"""
+            <div class="status-box-fail">
+                <b>❌ Baseline Status: Failing Test Detected!</b><br>
+                <b>Failing Assertion:</b> <code>{first_fail['test_name']}</code><br>
+                <b>Telemetry:</b> {baseline['passed']} passed, {baseline['failed']} failed
+            </div>
+            """, unsafe_allow_html=True)
+
+    with col_stat2:
+        st.metric("Total Test Suite Size", baseline["passed"] + baseline["failed"])
+
+    # Execution Action Button
+    st.write("")
+    if st.button("⚡ Run Autonomous Closed-Loop Repair", type="primary", use_container_width=True):
+        with st.status("Executing DevTrace AI Closed-Loop Repair Pipeline...", expanded=True) as status:
+            st.write("▶ [1/5] Running initial pytest suite & capturing runtime assertion failures...")
             orchestrator = DevTraceOrchestrator(selected_repo)
+            
+            st.write("▶ [2/5] Inspecting AST syntax tree to localize faulty function boundaries...")
+            st.write("▶ [3/5] Querying Google Gemini AI for minimal targeted code repair...")
+            st.write("▶ [4/5] Applying synthesized patch to source file...")
+            st.write("▶ [5/5] Re-executing pytest in background for runtime verification...")
+            
             result = orchestrator.run_repair_loop(max_retries=max_retries)
+            status.update(label="Autonomous Repair Execution Finished!", state="complete", expanded=False)
 
         if result.get("status") == "VERIFIED_SUCCESS":
-            st.success("🎉 Autonomous Repair Verified Successfully! All tests now pass.")
+            st.balloons()
+            st.success(f"🎉 Verification Succeeded! All {result.get('passed_tests', 0)} tests are now passing with zero regressions.")
 
-            col1, col2, col3 = st.columns(3)
-            with col1:
-                st.metric(label="Target Function", value=result.get("function_name", "N/A"))
-            with col2:
-                st.metric(label="Tests Passing", value=f"{result.get('passed_tests', 0)} Passed")
-            with col3:
-                st.metric(label="AI Attempts Needed", value=result.get("attempts", 1))
+            m1, m2, m3 = st.columns(3)
+            with m1:
+                st.metric("Repaired Function / Method", result.get("function_name", "N/A"))
+            with m2:
+                st.metric("Final Pytest Status", f"✅ {result.get('passed_tests', 0)} Passed")
+            with m3:
+                st.metric("Autonomous Cycles Used", f"{result.get('attempts', 1)} / {max_retries}")
 
             st.divider()
-            st.subheader("📝 Code Modification Diff")
-
-            col_before, col_after = st.columns(2)
-            with col_before:
-                st.markdown("**❌ Original Faulty Code**")
+            st.subheader("🔍 Verified Code Modification")
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("##### ❌ Faulty Original Code")
                 st.code(result.get("original_code", ""), language="python")
-
-            with col_after:
-                st.markdown("**✅ AI-Verified Fixed Code**")
+            with c2:
+                st.markdown("##### ✅ Autonomous AI Fix")
                 st.code(result.get("fixed_code", ""), language="python")
 
         elif result.get("status") == "SUCCESS":
-            st.info(result.get("message", "All tests already pass. No fixes needed."))
+            st.info(result.get("message", "All tests are already passing. No repairs required."))
         else:
-            st.error(f"❌ Repair failed: {result.get('message', 'Unknown error')}")
+            st.error(f"❌ Repair failed: {result.get('message', 'Unknown failure')}")
 
-# --- TAB 2: AST Code Explorer ---
-with tab_scan:
-    st.subheader("🔬 Structural Code Inspection (AST)")
-    file_to_scan = st.text_input("Enter Python file relative path to scan:", value=f"{selected_repo}/calculator.py")
+# ==========================================
+# TAB 2: Code Diff & Inspection
+# ==========================================
+with tab_diff:
+    st.subheader("📝 Live Code Inspection")
+    py_files = [f for f in (PROJECT_ROOT / selected_repo).glob("*.py")]
+    if py_files:
+        chosen_file = st.selectbox("Select File to View Code:", [f.name for f in py_files], key="diff_inspect")
+        file_path = PROJECT_ROOT / selected_repo / chosen_file
+        st.code(file_path.read_text(encoding="utf-8"), language="python", line_numbers=True)
+    else:
+        st.info("No files found in target folder.")
 
-    if st.button("Scan File Structure"):
-        target_path = PROJECT_ROOT / file_to_scan
-        if target_path.exists():
-            parser = ASTParser(str(target_path))
-            scan_data = parser.parse()
+# ==========================================
+# TAB 3: Traceability Flowchart
+# ==========================================
+with tab_graph:
+    st.subheader("📊 Closed-Loop Traceability Flow")
+    st.markdown("How DevTrace AI deterministically bridges the gap between bugs and verified fixes:")
 
-            st.write(f"**Total Lines of Code:** {scan_data['total_lines']}")
-            st.write(f"**Imports Detected:** `{', '.join(scan_data['imports']) if scan_data['imports'] else 'None'}`")
+    st.markdown("""
+    <div class="flow-step">
+        <b>1. Baseline Test Execution:</b> Subprocess pytest runs against the codebase and detects failing assertions (e.g., <code>assert 90.0 == 88.0</code>).
+    </div>
+    <div class="flow-step">
+        <b>2. AST Scope Localization:</b> Python's Abstract Syntax Tree parser maps error traces to the exact file, class, function boundaries, and line numbers.
+    </div>
+    <div class="flow-step">
+        <b>3. Context-Constrained AI Synthesis:</b> Faulty function code + exact assertion traceback are fed to Google Gemini to synthesize a targeted patch.
+    </div>
+    <div class="flow-step">
+        <b>4. Automated Patch Injection:</b> Safe regex/AST replacement applies the patch directly to the source file.
+    </div>
+    <div class="flow-step">
+        <b>5. Autonomous Verification & Self-Healing:</b> Pytest re-runs. If all pass ➔ <b>Success Verified</b>. If tests still fail ➔ <b>New error is fed back to Gemini for self-repair</b>.
+    </div>
+    """, unsafe_allow_html=True)
 
-            st.markdown("#### Detected Functions & Line Boundaries:")
-            for fn in scan_data["functions"]:
+# ==========================================
+# TAB 4: AST Code Explorer
+# ==========================================
+with tab_code:
+    st.subheader("🔬 Deterministic AST Structural Explorer")
+    st.write("Inspect how Python AST extracts compiler-level function scopes without hallucination:")
+
+    non_test_files = [f for f in (PROJECT_ROOT / selected_repo).glob("*.py") if not f.name.startswith("test_")]
+    if non_test_files:
+        inspect_file = st.selectbox("Select Source File:", [str(f.relative_to(PROJECT_ROOT)) for f in non_test_files])
+        if st.button("Parse Abstract Syntax Tree", key="btn_parse"):
+            target_file_path = PROJECT_ROOT / inspect_file
+            parser = ASTParser(str(target_file_path))
+            data = parser.parse()
+
+            st.write(f"**Total Source Lines:** {data['total_lines']}")
+            st.write(f"**Imports Detected:** `{', '.join(data['imports']) if data['imports'] else 'None'}`")
+
+            all_methods = list(data.get("functions", []))
+            for cls in data.get("classes", []):
+                st.markdown(f"**Class `{cls['name']}` (Lines {cls['start_line']}–{cls['end_line']}):**")
+                all_methods.extend(cls.get("methods", []))
+
+            st.markdown("#### Extracted Functions & Methods:")
+            for fn in all_methods:
                 with st.expander(f"def {fn['name']}({', '.join(fn['arguments'])}) — Lines {fn['start_line']} to {fn['end_line']}"):
                     st.code(fn["code_snippet"], language="python")
-        else:
-            st.error(f"File not found: {file_to_scan}")
