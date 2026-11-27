@@ -34,8 +34,8 @@ BENCHMARK_REGISTRY: Dict[str, Dict[str, Any]] = {
     "benchmarks/tic_tac_toe": {
         "file": "game.py",
         "function": "check_winner",
-        "buggy_code": "board[0][2] == board[1][1] == board[2][2]",
-        "fixed_code": "board[0][2] == board[1][1] == board[2][0]",
+        "buggy_code": "self.board[0][2] == self.board[1][1] == self.board[2][2]",
+        "fixed_code": "self.board[0][2] == self.board[1][1] == self.board[2][0]",
         "description": "Grid index typo: Anti-diagonal check erroneously inspects [2][2] instead of [2][0].",
     },
     "benchmarks/task_manager": {

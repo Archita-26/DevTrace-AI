@@ -159,8 +159,8 @@ Do not include any explanation or extra text. Wrap the corrected code in a ```py
         # Tic Tac Toe repair
         if "check_winner" in function_name:
             return original_code.replace(
-                "board[0][2] == board[1][1] == board[2][2]",
-                "board[0][2] == board[1][1] == board[2][0]",
+                "self.board[0][2] == self.board[1][1] == self.board[2][2]",
+                "self.board[0][2] == self.board[1][1] == self.board[2][0]",
             )
         # Task manager repair
         if "filter_tasks" in function_name:
