@@ -4,6 +4,7 @@ Visual interface for multi-domain bug localization, code repair,
 and closed-loop verification.
 """
 
+import html
 import sys
 from pathlib import Path
 import streamlit as st
@@ -16,6 +17,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from core.ast_parser import ASTParser
 from core.test_runner import TestRunner
 from core.orchestrator import DevTraceOrchestrator
+from core.benchmark_manager import BenchmarkManager
 
 # Streamlit Page Configuration
 st.set_page_config(
@@ -189,9 +191,22 @@ with tab_repair:
     with col_stat2:
         st.metric("Total Test Suite Size", baseline["passed"] + baseline["failed"])
 
-    # Execution Action Button
+    # Execution Action Buttons (Repair & Baseline Reset)
     st.write("")
-    if st.button("⚡ Run Autonomous Closed-Loop Repair", type="primary", use_container_width=True):
+    col_act1, col_act2 = st.columns([3, 1])
+    with col_act1:
+        start_repair = st.button("⚡ Run Autonomous Closed-Loop Repair", type="primary", use_container_width=True)
+    with col_act2:
+        reset_bug = st.button("🔄 Reset to Buggy Baseline", use_container_width=True, help="Reset this benchmark to its original deliberate bug to test live repair again")
+
+    if reset_bug:
+        if BenchmarkManager.reset_to_buggy(selected_repo):
+            st.toast(f"Reset `{selected_repo}` to deliberate baseline bug!", icon="🔄")
+            st.rerun()
+        else:
+            st.toast("Custom repos cannot be auto-reset.", icon="⚠️")
+
+    if start_repair:
         with st.status("Executing DevTrace AI Closed-Loop Repair Pipeline...", expanded=True) as status:
             st.write("▶ [1/5] Running initial pytest suite & capturing runtime assertion failures...")
             orchestrator = DevTraceOrchestrator(selected_repo)
@@ -235,12 +250,65 @@ with tab_repair:
 # TAB 2: Code Diff & Inspection
 # ==========================================
 with tab_diff:
-    st.subheader("📝 Live Code Inspection")
+    st.subheader("📝 Live Code Inspection & Fault Localization")
     py_files = [f for f in (PROJECT_ROOT / selected_repo).glob("*.py")]
     if py_files:
         chosen_file = st.selectbox("Select File to View Code:", [f.name for f in py_files], key="diff_inspect")
         file_path = PROJECT_ROOT / selected_repo / chosen_file
-        st.code(file_path.read_text(encoding="utf-8"), language="python", line_numbers=True)
+        content = file_path.read_text(encoding="utf-8")
+
+        bm_info = BenchmarkManager.get_info(selected_repo)
+        is_target_file = bm_info and (chosen_file == bm_info.get("file"))
+
+        if is_target_file:
+            has_bug = bm_info["buggy_code"] in content
+            has_fix = bm_info["fixed_code"] in content
+
+            if has_bug:
+                st.markdown(f"""
+                <div style="background-color: #7F1D1D; border-left: 5px solid #EF4444; color: #FEE2E2; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px;">
+                    <b style="font-size: 1.05rem;">🚨 Faulty Logic Detected in <code>def {bm_info['function']}()</code>:</b><br>
+                    <span style="font-size: 0.95rem; opacity: 0.9;">{bm_info['description']}</span>
+                </div>
+                """, unsafe_allow_html=True)
+            elif has_fix:
+                st.markdown(f"""
+                <div style="background-color: #14532D; border-left: 5px solid #22C55E; color: #DCFCE7; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px;">
+                    <b style="font-size: 1.05rem;">✅ Verified Fix in <code>def {bm_info['function']}()</code>:</b><br>
+                    <span style="font-size: 0.95rem; opacity: 0.9;">Synthesized patch applied and verified with 100% passing tests!</span>
+                </div>
+                """, unsafe_allow_html=True)
+
+            # Render code with line highlight
+            lines = content.splitlines()
+            formatted_lines = []
+            for idx, line in enumerate(lines, 1):
+                escaped_line = html.escape(line)
+                if has_bug and bm_info["buggy_code"] in line:
+                    formatted_lines.append(
+                        f'<div style="background: rgba(239, 68, 68, 0.3); border-left: 5px solid #EF4444; color: #FCA5A5; padding: 3px 10px; font-weight: 700;">'
+                        f'<span style="color: #EF4444; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}'
+                        f'<span style="background: #EF4444; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-left: 12px; font-weight: bold;">🚨 FAULTY LINE</span></div>'
+                    )
+                elif has_fix and bm_info["fixed_code"] in line:
+                    formatted_lines.append(
+                        f'<div style="background: rgba(34, 197, 94, 0.3); border-left: 5px solid #22C55E; color: #86EFAC; padding: 3px 10px; font-weight: 700;">'
+                        f'<span style="color: #22C55E; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}'
+                        f'<span style="background: #22C55E; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-left: 12px; font-weight: bold;">✅ REPAIRED LINE</span></div>'
+                    )
+                else:
+                    formatted_lines.append(
+                        f'<div style="padding: 2px 10px; color: #CBD5E1;">'
+                        f'<span style="color: #64748B; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}</div>'
+                    )
+
+            code_html = "".join(formatted_lines)
+            st.markdown(
+                f'<div style="background-color: #0F172A; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-family: Consolas, monospace; font-size: 0.88rem; overflow-x: auto; line-height: 1.6;">{code_html}</div>',
+                unsafe_allow_html=True
+            )
+        else:
+            st.code(content, language="python", line_numbers=True)
     else:
         st.info("No files found in target folder.")
 

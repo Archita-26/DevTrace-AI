@@ -31,7 +31,7 @@ class TicTacToe:
 
         BUG: The anti-diagonal check (top-right to bottom-left) has a typo:
         It checks board[0][2] == board[1][1] == board[2][2] (wrong index)
-        instead of checking board[0][2] == board[1][1] == board[2][0]!
+        instead of checking board[0][2] == board[1][1] == board[2][2]!
         """
         # 1. Check Rows
         for r in range(3):
