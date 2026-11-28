@@ -1,7 +1,7 @@
 """
 DevTrace AI - Enterprise Autonomous Debugging Platform.
 Features:
-- Centered, Immersive Welcome Splash Page with Deep 4-Shade Cosmic Gradient
+- Pure, Shiny Welcome Splash Page using Cyber Pine & Forest Sage Palette (Palette 3)
 - 1-Click Launch into Autonomous Repair Studio
 - Real-Time Direct GitHub Repository Auto-Cloning
 - High-IQ Context-Aware Conversational AI Debug Assistant
@@ -38,184 +38,162 @@ st.set_page_config(
 )
 
 # ==============================================================================
-# Custom CSS: Deep 4-Shade Midnight Lavender, Plum & Berry Wine Palette
-# FORCES dark gradient regardless of browser light/dark mode settings!
+# Custom CSS: Palette 3 - Cyber Pine & Forest Sage (#0F1F17 to #C7CBB8)
+# Professional, Calming, Enterprise-Grade Software Engineering Theme
 # ==============================================================================
 st.markdown("""
 <style>
-    /* 1. Hide Deploy Button & Footer completely */
+    /* 1. Hide ONLY the Deploy Button (Leaves 3-dots and its Light/Dark toggle 100% visible) */
     [data-testid="stAppDeployButton"],
     .stAppDeployButton,
-    button[kind="header"] [data-testid="stAppDeployButton"],
-    header [data-testid="stToolbarActions"],
-    header button[title="Deploy"],
-    footer,
-    [data-testid="stFooter"] {
+    button[data-testid="stAppDeployButton"] {
         display: none !important;
-        visibility: hidden !important;
     }
 
-    /* 2. FORCE Deep Cosmic Multi-Shade Gradient across the ENTIRE App */
+    /* 2. Cyber Pine & Forest Sage Palette Across App Container */
     html, body, [data-testid="stAppViewContainer"], [data-testid="stAppViewBlockContainer"], .stApp, section.main {
-        background: radial-gradient(circle at 10% 15%, #3B0764 0%, transparent 45%),
-                    radial-gradient(circle at 90% 85%, #831843 0%, transparent 45%),
-                    radial-gradient(circle at 50% 50%, #1E1B4B 0%, transparent 55%),
-                    radial-gradient(circle at 80% 20%, #4C1D95 0%, transparent 40%),
-                    #090D16 !important;
+        background: radial-gradient(circle at 15% 15%, #14281E 0%, transparent 50%),
+                    radial-gradient(circle at 85% 85%, #1E3A2E 0%, transparent 50%),
+                    radial-gradient(circle at 50% 50%, #0F1F17 0%, transparent 70%),
+                    #0A140F !important;
         color: #F8FAFC !important;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* 3. Sidebar Dark Gradient */
+    /* 3. Sidebar Pine Theme */
     [data-testid="stSidebar"], [data-testid="stSidebarContent"] {
-        background: linear-gradient(180deg, #0F1322 0%, #160D24 100%) !important;
-        border-right: 1px solid rgba(192, 132, 252, 0.25) !important;
+        background: linear-gradient(180deg, #0D1B14 0%, #11241B 100%) !important;
+        border-right: 1px solid rgba(107, 127, 103, 0.3) !important;
     }
 
-    /* 4. Welcome Screen Styles */
-    .welcome-container {
-        max-width: 900px;
-        margin: 40px auto 20px auto;
+    /* 4. Pure Shiny Welcome Screen */
+    .welcome-wrapper {
+        max-width: 860px;
+        margin: 60px auto 30px auto;
         text-align: center;
-        padding: 40px 30px;
-        background: rgba(15, 23, 42, 0.65);
-        border: 1px solid rgba(192, 132, 252, 0.35);
+        padding: 48px 36px;
+        background: rgba(20, 40, 30, 0.7);
+        border: 1px solid rgba(199, 203, 184, 0.25);
         border-radius: 24px;
         backdrop-filter: blur(16px);
-        box-shadow: 0 20px 50px rgba(76, 29, 149, 0.35);
+        box-shadow: 0 20px 60px rgba(15, 31, 23, 0.6);
     }
 
-    .welcome-badge {
-        display: inline-block;
-        background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(219, 39, 119, 0.35));
-        border: 1px solid rgba(192, 132, 252, 0.5);
-        color: #F5F3FF !important;
-        padding: 6px 18px;
-        border-radius: 30px;
-        font-size: 0.88rem;
-        font-weight: 700;
-        letter-spacing: 1.5px;
-        margin-bottom: 20px;
-        text-transform: uppercase;
-    }
-
-    .welcome-title {
-        font-size: 3.4rem;
+    /* Shiny Illuminated Heading for 'Welcome to DevTrace AI' */
+    .shiny-title {
+        font-size: 3.5rem;
         font-weight: 900;
-        background: linear-gradient(135deg, #FFFFFF 0%, #E9D5FF 30%, #C084FC 60%, #FB7185 100%);
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #FFFFFF 0%, #C7CBB8 35%, #86EFAC 70%, #E2E8F0 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 35px rgba(134, 239, 172, 0.3);
+        margin: 0 0 16px 0;
         line-height: 1.15;
-        margin-bottom: 16px;
     }
 
-    .welcome-subtitle {
-        font-size: 1.25rem;
-        color: #CBD5E1;
+    .welcome-desc {
+        font-size: 1.22rem;
+        color: #C7CBB8;
         line-height: 1.6;
-        max-width: 750px;
-        margin: 0 auto 30px auto;
+        max-width: 720px;
+        margin: 0 auto 36px auto;
+        font-weight: 400;
     }
 
-    .welcome-card-grid {
+    /* Clean 4-Pill Feature Bar */
+    .feature-strip {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 16px;
-        margin-bottom: 35px;
-        text-align: left;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 36px;
     }
-
-    .welcome-card {
-        background: rgba(30, 41, 59, 0.7);
-        border: 1px solid rgba(192, 132, 252, 0.25);
-        border-radius: 14px;
-        padding: 18px 20px;
+    .feature-pill {
+        background: rgba(30, 58, 46, 0.65);
+        border: 1px solid rgba(107, 127, 103, 0.4);
+        border-radius: 12px;
+        padding: 14px 10px;
+        text-align: center;
+        color: #FFFFFF;
+        font-size: 0.92rem;
+        font-weight: 600;
         transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .welcome-card:hover {
-        transform: translateY(-3px);
-        border-color: rgba(192, 132, 252, 0.6);
-        box-shadow: 0 8px 20px rgba(124, 58, 237, 0.25);
-    }
-    .welcome-card-title {
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: #F8FAFC;
-        margin-bottom: 4px;
-    }
-    .welcome-card-desc {
-        font-size: 0.88rem;
-        color: #94A3B8;
-        line-height: 1.45;
+    .feature-pill:hover {
+        transform: translateY(-2px);
+        border-color: #86EFAC;
+        color: #86EFAC;
     }
 
-    /* 5. Custom Button Gradients */
+    /* 5. Buttons in Forest Sage & Cyber Emerald */
     div.stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #7C3AED 0%, #A855F7 35%, #EC4899 70%, #F43F5E 100%) !important;
+        background: linear-gradient(135deg, #1E3A2E 0%, #2D5A42 50%, #3E5A3F 100%) !important;
         color: #FFFFFF !important;
-        border: none !important;
-        border-radius: 10px !important;
+        border: 1px solid #6B7F67 !important;
+        border-radius: 12px !important;
         font-weight: 700 !important;
-        font-size: 1.05rem !important;
-        padding: 12px 24px !important;
-        box-shadow: 0 8px 25px rgba(236, 72, 153, 0.35) !important;
+        font-size: 1.08rem !important;
+        padding: 14px 28px !important;
+        box-shadow: 0 8px 24px rgba(45, 90, 66, 0.4) !important;
         transition: all 0.25s ease !important;
+        letter-spacing: 0.5px;
     }
     div.stButton > button[kind="primary"]:hover {
-        transform: scale(1.02) !important;
-        box-shadow: 0 12px 30px rgba(236, 72, 153, 0.5) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 12px 30px rgba(45, 90, 66, 0.6) !important;
+        border-color: #C7CBB8 !important;
     }
 
     div.stButton > button[kind="secondary"] {
-        background: rgba(30, 41, 59, 0.8) !important;
-        color: #E2E8F0 !important;
-        border: 1px solid rgba(192, 132, 252, 0.35) !important;
-        border-radius: 10px !important;
+        background: rgba(20, 40, 30, 0.8) !important;
+        color: #C7CBB8 !important;
+        border: 1px solid rgba(107, 127, 103, 0.4) !important;
+        border-radius: 12px !important;
         font-weight: 600 !important;
         transition: all 0.2s ease !important;
     }
     div.stButton > button[kind="secondary"]:hover {
-        border-color: #C084FC !important;
+        border-color: #C7CBB8 !important;
         color: #FFFFFF !important;
     }
 
-    /* 6. Custom Status Banners */
+    /* 6. High-Contrast Status Cards */
     .status-box-pass {
-        background: linear-gradient(135deg, rgba(6, 78, 59, 0.9), rgba(4, 120, 87, 0.85)) !important;
-        color: #ECFDF5 !important;
-        border-left: 6px solid #10B981;
+        background: linear-gradient(135deg, rgba(15, 60, 35, 0.95), rgba(20, 75, 45, 0.9)) !important;
+        color: #FFFFFF !important;
+        border-left: 6px solid #22C55E;
         padding: 16px 20px;
         border-radius: 10px;
         margin-bottom: 1rem;
-        font-size: 0.98rem;
-        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+        font-size: 1rem;
+        box-shadow: 0 6px 20px rgba(34, 197, 94, 0.2);
     }
     .status-box-fail {
-        background: linear-gradient(135deg, rgba(127, 29, 29, 0.9), rgba(185, 28, 28, 0.85)) !important;
-        color: #FEF2F2 !important;
+        background: linear-gradient(135deg, rgba(90, 20, 20, 0.95), rgba(120, 25, 25, 0.9)) !important;
+        color: #FFFFFF !important;
         border-left: 6px solid #EF4444;
         padding: 16px 20px;
         border-radius: 10px;
         margin-bottom: 1rem;
-        font-size: 0.98rem;
-        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.25);
+        font-size: 1rem;
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.2);
     }
 
     .explain-card {
-        background: rgba(30, 27, 75, 0.7);
-        border: 1px solid #818CF8;
+        background: rgba(20, 40, 30, 0.75);
+        border: 1px solid #6B7F67;
         border-radius: 12px;
         padding: 18px 22px;
         margin: 16px 0;
-        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
+        box-shadow: 0 8px 20px rgba(15, 31, 23, 0.3);
     }
 
     .flow-step {
-        background: rgba(30, 41, 59, 0.75);
+        background: rgba(25, 48, 36, 0.8);
         color: #F8FAFC;
         border-radius: 10px;
         padding: 16px;
-        border-left: 4px solid #A855F7;
+        border-left: 4px solid #6B7F67;
         margin-bottom: 12px;
         border-top: 1px solid rgba(255, 255, 255, 0.05);
     }
@@ -279,33 +257,20 @@ if "studio_subpage" not in st.session_state:
 
 
 # ==============================================================================
-# VIEW 1: WELCOME TO DEVTRACE AI (CENTERED SPLASH / LANDING SCREEN)
+# VIEW 1: PURE SHINY WELCOME SCREEN
 # ==============================================================================
 if st.session_state["app_mode"] == "welcome":
     st.markdown("""
-    <div class="welcome-container">
-        <span class="welcome-badge">✨ Major Project • Dept. of Information Technology ✨</span>
-        <h1 class="welcome-title">Welcome to DevTrace AI</h1>
-        <p class="welcome-subtitle">
+    <div class="welcome-wrapper">
+        <h1 class="shiny-title">Welcome to DevTrace AI</h1>
+        <p class="welcome-desc">
             Autonomous Software Understanding, Bug Localization & Self-Healing Verification Assistant
         </p>
-        <div class="welcome-card-grid">
-            <div class="welcome-card">
-                <div class="welcome-card-title">🎯 AST Scope Pinpointing</div>
-                <div class="welcome-card-desc">Deterministic compiler-level Python AST parsing isolates faulty functions with zero prompt hallucination.</div>
-            </div>
-            <div class="welcome-card">
-                <div class="welcome-card-title">🔄 Closed-Loop Telemetry</div>
-                <div class="welcome-card-desc">Subprocess Pytest runner captures runtime assertion failures and certifies 100% test passes.</div>
-            </div>
-            <div class="welcome-card">
-                <div class="welcome-card-title">🧠 Google Gemini AI Engine</div>
-                <div class="welcome-card-desc">Synthesizes targeted semantic code repairs with indentation guards and rollback protection.</div>
-            </div>
-            <div class="welcome-card">
-                <div class="welcome-card-title">🌐 Multi-Domain & GitHub Ready</div>
-                <div class="welcome-card-desc">5 real-world benchmark suites + instant 1-click cloning for any public GitHub repository.</div>
-            </div>
+        <div class="feature-strip">
+            <div class="feature-pill">🎯 AST Scope Pinpointing</div>
+            <div class="feature-pill">🔄 Closed-Loop Telemetry</div>
+            <div class="feature-pill">🧠 Google Gemini AI Engine</div>
+            <div class="feature-pill">🌐 Direct GitHub Auto-Clone</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -319,10 +284,10 @@ if st.session_state["app_mode"] == "welcome":
 
 
 # ==============================================================================
-# VIEW 2: DEVTRACE STUDIO & WORKING SUITE (FULL PRODUCT WORKSPACE)
+# VIEW 2: DEVTRACE STUDIO WORKSPACE
 # ==============================================================================
 else:
-    # Top Navigation Bar inside Studio
+    # Sleek Navigation Bar inside Studio
     col_nav1, col_nav2, col_nav3, col_nav4 = st.columns([1.2, 2.2, 1.8, 1.8])
     with col_nav1:
         if st.button("🏠 Home Screen", use_container_width=True):
@@ -350,7 +315,7 @@ else:
         # Sidebar Controls
         st.sidebar.markdown("""
         <div style="text-align: center; margin-bottom: 12px;">
-            <h3 style="margin: 0; background: linear-gradient(135deg, #C084FC, #DB2777); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">⚙️ Studio Controls</h3>
+            <h3 style="margin: 0; color: #86EFAC;">⚙️ Studio Controls</h3>
         </div>
         """, unsafe_allow_html=True)
 
@@ -482,8 +447,8 @@ else:
                 reason_text = bm_info.get("description", "Runtime logic assertion failure.") if bm_info else "Runtime assertion mismatch in target function."
                 st.markdown(f"""
                 <div class="explain-card">
-                    <b style="color: #C084FC; font-size: 1.05rem;">💡 AI Root-Cause & Patch Explanation:</b><br>
-                    <ul style="margin: 8px 0 0 0; color: #E2E8F0; font-size: 0.95rem; line-height: 1.6;">
+                    <b style="color: #86EFAC; font-size: 1.05rem;">💡 AI Root-Cause & Patch Explanation:</b><br>
+                    <ul style="margin: 8px 0 0 0; color: #FFFFFF; font-size: 0.95rem; line-height: 1.6;">
                         <li><b>Root Cause:</b> {reason_text}</li>
                         <li><b>Autonomous Resolution:</b> Replaced faulty logic in <code>{recent_fix.get('function_name', 'target function')}</code> with certified implementation satisfying test assertions.</li>
                     </ul>
@@ -528,16 +493,16 @@ else:
 
                     if has_bug:
                         st.markdown(f"""
-                        <div style="background-color: #7F1D1D; border-left: 5px solid #EF4444; color: #FEE2E2; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px;">
+                        <div style="background-color: #5A1414; border-left: 5px solid #EF4444; color: #FFFFFF; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px;">
                             <b style="font-size: 1.05rem;">🚨 Faulty Logic Detected in <code>def {bm_info['function']}()</code>:</b><br>
-                            <span style="font-size: 0.95rem; opacity: 0.9;">{bm_info['description']}</span>
+                            <span style="font-size: 0.95rem; opacity: 0.95;">{bm_info['description']}</span>
                         </div>
                         """, unsafe_allow_html=True)
                     elif has_fix:
                         st.markdown(f"""
-                        <div style="background-color: #14532D; border-left: 5px solid #22C55E; color: #DCFCE7; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px;">
+                        <div style="background-color: #0F3C23; border-left: 5px solid #22C55E; color: #FFFFFF; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px;">
                             <b style="font-size: 1.05rem;">✅ Verified Fix in <code>def {bm_info['function']}()</code>:</b><br>
-                            <span style="font-size: 0.95rem; opacity: 0.9;">Synthesized patch applied and verified with 100% passing tests!</span>
+                            <span style="font-size: 0.95rem; opacity: 0.95;">Synthesized patch applied and verified with 100% passing tests!</span>
                         </div>
                         """, unsafe_allow_html=True)
 
@@ -560,13 +525,13 @@ else:
                             )
                         else:
                             formatted_lines.append(
-                                f'<div style="padding: 2px 10px; color: #CBD5E1;">'
-                                f'<span style="color: #64748B; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}</div>'
+                                f'<div style="padding: 2px 10px; color: #C7CBB8;">'
+                                f'<span style="color: #6B7F67; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}</div>'
                             )
 
                     code_html = "".join(formatted_lines)
                     st.markdown(
-                        f'<div style="background-color: #0F172A; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-family: Consolas, monospace; font-size: 0.88rem; overflow-x: auto; line-height: 1.6;">{code_html}</div>',
+                        f'<div style="background-color: #0A140F; border: 1px solid rgba(107, 127, 103, 0.4); border-radius: 8px; padding: 12px; font-family: Consolas, monospace; font-size: 0.88rem; overflow-x: auto; line-height: 1.6;">{code_html}</div>',
                         unsafe_allow_html=True
                     )
                 else:
@@ -753,34 +718,33 @@ else:
                     st.session_state["chat_history"].append({"role": "assistant", "content": response_text})
 
     # ==========================================================================
-    # SUBPAGE C: 👥 SYSTEM ARCHITECTURE & CREDITS
+    # SUBPAGE C: 👥 SYSTEM ARCHITECTURE & TECH STACK
     # ==========================================================================
     elif st.session_state["studio_subpage"] == "👥 System Architecture":
-        st.subheader("👥 Project Credits & Team Contributors")
-        st.markdown("Developed at **Acropolis Institute of Technology and Research, Indore** (Dept. of Information Technology):")
+        st.subheader("👥 Project Credits & Contributors")
 
         c_tm1, c_tm2, c_tm3 = st.columns(3)
         with c_tm1:
             st.markdown("""
-            <div class="welcome-card" style="border-left: 4px solid #C084FC;">
-                <h3 style="margin: 0; color: #C084FC;">Archita Temre</h3>
-                <p style="color: #94A3B8; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
+            <div class="explain-card" style="border-left: 4px solid #86EFAC;">
+                <h3 style="margin: 0; color: #86EFAC;">Archita Temre</h3>
+                <p style="color: #C7CBB8; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
             </div>
             """, unsafe_allow_html=True)
 
         with c_tm2:
             st.markdown("""
-            <div class="welcome-card" style="border-left: 4px solid #38BDF8;">
+            <div class="explain-card" style="border-left: 4px solid #38BDF8;">
                 <h3 style="margin: 0; color: #38BDF8;">Abhijeet Sharma</h3>
-                <p style="color: #94A3B8; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
+                <p style="color: #C7CBB8; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
             </div>
             """, unsafe_allow_html=True)
 
         with c_tm3:
             st.markdown("""
-            <div class="welcome-card" style="border-left: 4px solid #F43F5E;">
-                <h3 style="margin: 0; color: #F43F5E;">Jatin Aserkar</h3>
-                <p style="color: #94A3B8; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
+            <div class="explain-card" style="border-left: 4px solid #F59E0B;">
+                <h3 style="margin: 0; color: #F59E0B;">Jatin Aserkar</h3>
+                <p style="color: #C7CBB8; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
             </div>
             """, unsafe_allow_html=True)
 
