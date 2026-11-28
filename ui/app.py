@@ -373,9 +373,8 @@ else:
     }
     """
 
-# Inject Dynamic Theme CSS
-st.markdown(f"""
-<style>
+# Common CSS Rules
+common_css = """
     /* 1. Hide ONLY Deploy Button */
     [data-testid="stAppDeployButton"],
     .stAppDeployButton,
@@ -469,10 +468,10 @@ st.markdown(f"""
         font-size: 1.02rem;
         box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
     }
+"""
 
-    {theme_css}
-</style>
-""", unsafe_allow_html=True)
+# Inject CSS without f-string expression evaluation
+st.markdown("<style>\n" + common_css + "\n" + theme_css + "\n</style>", unsafe_allow_html=True)
 
 
 # ==============================================================================
