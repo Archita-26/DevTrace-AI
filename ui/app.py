@@ -75,34 +75,32 @@ theme_css = """
         color: #2B1D00 !important;
     }
 
-    /* Sidebar & Main Inputs, Selectboxes, Dropdowns (Clean White with Deep Dark Text) */
-    div[data-testid="stSelectbox"] div,
-    div[data-testid="stSelectbox"] > div,
-    div[data-baseweb="select"],
+    /* Sidebar & Main Inputs, Selectboxes, Dropdowns (Clean Single Border, Crisp Dark Text & Arrow) */
     div[data-baseweb="select"] > div,
-    div[data-baseweb="select"] div,
-    div[role="combobox"],
     div[data-baseweb="base-input"],
-    div[data-baseweb="base-input"] > div,
-    div[data-baseweb="base-input"] div,
-    div[data-baseweb="input"],
-    div[data-baseweb="input"] > div,
-    div[data-baseweb="input"] div,
-    div[data-testid="stTextInput"] div,
-    [data-testid="stSidebar"] input {
+    div[data-baseweb="input"] {
         background-color: #FFFFFF !important;
         border: 1.5px solid #B78400 !important;
         color: #2B1D00 !important;
         border-radius: 10px !important;
     }
-    div[data-testid="stSelectbox"] *,
-    div[data-baseweb="select"] *,
-    div[role="combobox"] *,
-    div[data-baseweb="base-input"] *,
-    div[data-testid="stTextInput"] *,
+    div[data-baseweb="select"] div,
+    div[data-baseweb="base-input"] div,
+    div[data-baseweb="input"] div {
+        background-color: transparent !important;
+        border: none !important;
+        color: #2B1D00 !important;
+    }
+    div[data-testid="stSelectbox"] span,
+    div[data-testid="stSelectbox"] p,
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] input,
     [data-testid="stSidebar"] input {
         color: #2B1D00 !important;
-        fill: #2B1D00 !important;
+    }
+    div[data-baseweb="select"] svg {
+        color: #2B1D00 !important;
+        background-color: transparent !important;
     }
     [data-testid="stSidebar"] input::placeholder {
         color: #7A5200 !important;
@@ -1041,7 +1039,7 @@ else:
         card_text_primary = "#2B1D00"
         card_text_secondary = "#5A3E00"
 
-        c_tm1, c_tm2, c_tm3 = st.columns(3)
+        c_tm1, c_tm2, c_tm3, c_tm4 = st.columns(4)
         with c_tm1:
             st.markdown(f"""
             <div class="explain-card" style="border-left: 4px solid #F5D76A;">
@@ -1062,6 +1060,14 @@ else:
             st.markdown(f"""
             <div class="explain-card" style="border-left: 4px solid #D49B00;">
                 <h3 style="margin: 0; color: {card_text_primary};">Jatin Aserkar</h3>
+                <p style="color: {card_text_secondary}; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        with c_tm4:
+            st.markdown(f"""
+            <div class="explain-card" style="border-left: 4px solid #7A5200;">
+                <h3 style="margin: 0; color: {card_text_primary};">Himanshu Jain</h3>
                 <p style="color: {card_text_secondary}; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
             </div>
             """, unsafe_allow_html=True)
