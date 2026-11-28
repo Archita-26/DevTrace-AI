@@ -1,8 +1,7 @@
 """
 DevTrace AI - Enterprise Autonomous Debugging Platform.
 Features:
-- Pure Shiny Welcome Splash with Honey Gold Palette (Seamless Light & Dark Modes)
-- Dedicated 1-Click Theme Switcher (Tested & Guaranteed High-Contrast in Both Modes)
+- Pure Shiny Welcome Splash with Honey Gold Palette (Pristine & Clean)
 - 1-Click Launch into Autonomous Repair Studio
 - Real-Time Direct GitHub Repository Auto-Cloning with Generic Placeholder
 - High-IQ Context-Aware Conversational AI Debug Assistant with Natural Greeting Handling
@@ -10,6 +9,7 @@ Features:
 - Closed-Loop Traceability Matrix & AST Compiler Scope Explorer
 - System Architecture Showcase & Technology Stack
 - 100% Hidden Streamlit Footer & Version Tags
+- Guaranteed Contrast: No White Boxes with Golden Text, No Light Badges with Yellow Text
 """
 
 import html
@@ -54,7 +54,7 @@ if "dark_mode" not in st.session_state:
 is_dark = st.session_state["dark_mode"]
 
 # ==============================================================================
-# Dynamic Honey Gold CSS Engine (Pure Honey Palette: #2B1D00 to #FFF3C2)
+# Dynamic Honey Gold CSS Engine (Pure Honey Palette: #120C02 to #FFF3C2)
 # ==============================================================================
 if is_dark:
     # 🌙 HONEY GOLD DARK THEME
@@ -73,14 +73,57 @@ if is_dark:
         background: linear-gradient(180deg, #170F03 0%, #1E1404 100%) !important;
         border-right: 1.5px solid rgba(245, 215, 106, 0.25) !important;
     }
-    [data-testid="stSidebar"] * {
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3 {
         color: #FFF3C2 !important;
     }
 
-    /* Welcome Container (Pehle Jaisa Dark Glass Look) */
+    /* Sidebar Selectbox & Inputs (Dark Honey Box with Crisp Text - Fix for White Box Bug) */
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
+    [data-testid="stSidebar"] div[data-baseweb="base-input"] > div,
+    [data-testid="stSidebar"] div[data-baseweb="input"] > div,
+    [data-testid="stSidebar"] input {
+        background-color: #241906 !important;
+        border: 1.5px solid #F5D76A !important;
+        color: #FFF3C2 !important;
+        border-radius: 10px !important;
+    }
+    [data-testid="stSidebar"] div[data-baseweb="select"] *,
+    [data-testid="stSidebar"] div[data-baseweb="select"] span,
+    [data-testid="stSidebar"] div[data-baseweb="select"] svg {
+        color: #FFF3C2 !important;
+        fill: #FFF3C2 !important;
+    }
+    [data-testid="stSidebar"] input::placeholder {
+        color: #B78400 !important;
+        opacity: 0.8 !important;
+    }
+
+    /* Dropdown Menus in Dark Mode */
+    ul[data-testid="stSelectboxVirtualDropdown"],
+    ul[role="listbox"],
+    div[data-baseweb="popover"],
+    div[data-baseweb="menu"] {
+        background-color: #1E1404 !important;
+        border: 1.5px solid #F5D76A !important;
+    }
+    li[role="option"] {
+        background-color: #1E1404 !important;
+        color: #FFF3C2 !important;
+    }
+    li[role="option"]:hover, li[role="option"][aria-selected="true"] {
+        background-color: #3D2908 !important;
+        color: #F5D76A !important;
+    }
+
+    /* Welcome Container (Pure Dark Glass Look) */
     .welcome-container {
         max-width: 1080px;
-        margin: 30px auto 25px auto;
+        margin: 40px auto 25px auto;
         text-align: center;
         padding: 50px 48px;
         background: rgba(35, 24, 5, 0.85);
@@ -164,6 +207,17 @@ if is_dark:
         border-bottom: 1px solid rgba(245, 215, 106, 0.2);
     }
 
+    /* Inline Code Badges in Dark Mode (Fix for Image 4) */
+    code:not(pre code) {
+        background-color: #261B07 !important;
+        color: #F5D76A !important;
+        border: 1px solid #7A5200 !important;
+        padding: 3px 8px !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+        font-family: 'Consolas', monospace !important;
+    }
+
     /* Metric Values */
     [data-testid="stMetricValue"] {
         color: #F5D76A !important;
@@ -230,14 +284,36 @@ else:
         background: linear-gradient(180deg, #FBF8F1 0%, #F5EFE0 100%) !important;
         border-right: 1.5px solid rgba(183, 132, 0, 0.25) !important;
     }
-    [data-testid="stSidebar"] * {
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3 {
         color: #2B1D00 !important;
+    }
+
+    /* Sidebar Selectbox & Inputs (Clean White Box with Deep Dark Text) */
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
+    [data-testid="stSidebar"] div[data-baseweb="base-input"] > div,
+    [data-testid="stSidebar"] div[data-baseweb="input"] > div,
+    [data-testid="stSidebar"] input {
+        background-color: #FFFFFF !important;
+        border: 1.5px solid #B78400 !important;
+        color: #2B1D00 !important;
+        border-radius: 10px !important;
+    }
+    [data-testid="stSidebar"] div[data-baseweb="select"] *,
+    [data-testid="stSidebar"] div[data-baseweb="select"] span,
+    [data-testid="stSidebar"] div[data-baseweb="select"] svg {
+        color: #2B1D00 !important;
+        fill: #2B1D00 !important;
     }
 
     /* Welcome Container Light */
     .welcome-container {
         max-width: 1080px;
-        margin: 30px auto 25px auto;
+        margin: 40px auto 25px auto;
         text-align: center;
         padding: 50px 48px;
         background: #FFFFFF;
@@ -319,6 +395,17 @@ else:
         border-right: 1px solid #F5D76A;
         border-bottom: 1px solid #F5D76A;
         box-shadow: 0 3px 10px rgba(183, 132, 0, 0.06);
+    }
+
+    /* Inline Code Badges in Light Mode (Fix for Image 4) */
+    code:not(pre code) {
+        background-color: #FFF3C2 !important;
+        color: #2B1D00 !important;
+        border: 1px solid #B78400 !important;
+        padding: 3px 8px !important;
+        border-radius: 6px !important;
+        font-weight: 700 !important;
+        font-family: 'Consolas', monospace !important;
     }
 
     /* Metric Values Light */
@@ -431,14 +518,14 @@ common_css = """
         color: #0A0601 !important;
     }
 
-    /* 6. Universal Code Box Contrast (Distinct Dark Editor in Both Modes) */
+    /* 6. Universal Code Box Contrast (Distinct Dark Editor in Both Modes - WITHOUT bare code tag) */
     .stCodeBlock, div[data-testid="stCodeBlock"], pre {
         background-color: #1A1205 !important;
         border: 1.5px solid #8A6200 !important;
         border-radius: 12px !important;
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
     }
-    .stCodeBlock code, div[data-testid="stCodeBlock"] code, pre code, code {
+    .stCodeBlock code, div[data-testid="stCodeBlock"] code, pre code {
         color: #FFF3C2 !important;
         font-family: 'Consolas', 'Fira Code', Monaco, monospace !important;
         font-size: 0.92rem !important;
@@ -520,17 +607,9 @@ def resolve_target_repo(input_str: str) -> Optional[str]:
 
 
 # ==============================================================================
-# VIEW 1: PURE SHINY WELCOME SCREEN
+# VIEW 1: PURE SHINY WELCOME SCREEN (CLEAN & PRISTINE, NO TOP THEME BUTTON)
 # ==============================================================================
 if st.session_state["app_mode"] == "welcome":
-    # Top theme switcher on Welcome Page
-    w_col1, w_col2 = st.columns([5.5, 1.2])
-    with w_col2:
-        theme_btn_label = "☀️ Switch to Light" if is_dark else "🌙 Switch to Dark"
-        if st.button(theme_btn_label, key="welcome_theme_toggle", use_container_width=True):
-            st.session_state["dark_mode"] = not is_dark
-            st.rerun()
-
     st.markdown("""
     <div class="welcome-container">
         <h1 class="shiny-gold-title">Welcome to DevTrace AI</h1>
@@ -570,8 +649,8 @@ if st.session_state["app_mode"] == "welcome":
 # VIEW 2: DEVTRACE STUDIO WORKSPACE
 # ==============================================================================
 else:
-    # Sleek Navigation Bar inside Studio with Instant Theme Toggle
-    col_nav1, col_nav2, col_nav3, col_nav4, col_nav5 = st.columns([1.1, 2.1, 1.8, 1.8, 1.2])
+    # 4 Clean Navigation Buttons (Clean & Professional, No Unnecessary Toggles)
+    col_nav1, col_nav2, col_nav3, col_nav4 = st.columns([1.2, 2.2, 1.8, 1.8])
     with col_nav1:
         if st.button("🏠 Home", use_container_width=True):
             st.session_state["app_mode"] = "welcome"
@@ -587,11 +666,6 @@ else:
     with col_nav4:
         if st.button("👥 Architecture", type="primary" if st.session_state["studio_subpage"] == "👥 System Architecture" else "secondary", use_container_width=True):
             st.session_state["studio_subpage"] = "👥 System Architecture"
-            st.rerun()
-    with col_nav5:
-        theme_nav_label = "☀️ Light" if is_dark else "🌙 Dark"
-        if st.button(theme_nav_label, key="studio_theme_btn", use_container_width=True, help="Toggle between Honey Dark and Honey Light themes"):
-            st.session_state["dark_mode"] = not is_dark
             st.rerun()
 
     st.write("")
@@ -640,6 +714,13 @@ else:
             "Paste GitHub URL or Local Path:",
             placeholder="e.g. https://github.com/organization/python-repo",
         )
+
+        # Discreet Sidebar Theme Switcher (Organized in Settings Area)
+        st.sidebar.divider()
+        dark_toggle = st.sidebar.toggle("🌙 Honey Dark Mode", value=is_dark, key="sb_theme_toggle")
+        if dark_toggle != is_dark:
+            st.session_state["dark_mode"] = dark_toggle
+            st.rerun()
 
         # Determine target repository
         selected_repo: Optional[str] = None
@@ -1053,7 +1134,7 @@ else:
                         response_text = (
                             "🛡️ **User Validator Regex Security Bug:**\n\n"
                             "In `benchmarks/user_validator/validator.py`, the email regular expression restricted domain extensions strictly to 2 or 3 letters (`{2,3}`):\n"
-                            "```python\n# FAULTY: Rejects modern TLDs like .tech, .online or subdomains\npattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z]{2,3}$'\n```\n"
+                            "```python\n# FAULTY: Rejects modern TLDs like .tech, .online or subdomains\npattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-]+(\\.[a-zA-Z]{2,3})$'\n```\n"
                             "**Certified Fix:** Replaced with multi-level domain regex: `pattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+$'`."
                         )
                     else:
