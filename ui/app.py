@@ -76,20 +76,17 @@ theme_css = """
     }
 
     /* Sidebar & Main Inputs, Selectboxes, Dropdowns (Clean White Box, Single Golden Border, Crisp Dark Text & Arrow) */
-    [data-testid="stSelectbox"] div[data-baseweb="select"] > div:first-child,
-    [data-testid="stTextInput"] div[data-baseweb="base-input"],
-    [data-testid="stTextInput"] div[data-baseweb="input"] {
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
+    [data-testid="stSidebar"] div[data-baseweb="base-input"] {
         background-color: #FFFFFF !important;
         border: 1.5px solid #B78400 !important;
         color: #2B1D00 !important;
         border-radius: 10px !important;
+        box-shadow: 0 2px 6px rgba(183, 132, 0, 0.08) !important;
     }
-    [data-testid="stSelectbox"] div[data-baseweb="select"] > div:first-child > div,
-    [data-testid="stTextInput"] div[data-baseweb="base-input"] > div,
-    [data-testid="stTextInput"] input {
-        background-color: transparent !important;
+    [data-testid="stSidebar"] div[data-baseweb="input"] {
+        background-color: #FFFFFF !important;
         border: none !important;
-        color: #2B1D00 !important;
     }
     div[data-testid="stSelectbox"] span,
     div[data-testid="stSelectbox"] p,
@@ -97,6 +94,7 @@ theme_css = """
     div[data-baseweb="select"] input,
     [data-testid="stSidebar"] input {
         color: #2B1D00 !important;
+        background-color: transparent !important;
     }
     div[data-baseweb="select"] svg {
         color: #2B1D00 !important;
@@ -104,7 +102,7 @@ theme_css = """
     }
     [data-testid="stSidebar"] input::placeholder {
         color: #7A5200 !important;
-        opacity: 0.8 !important;
+        opacity: 0.85 !important;
     }
 
     /* Dropdown Menus in Light Mode */
@@ -593,7 +591,7 @@ else:
         st.sidebar.divider()
         st.sidebar.subheader("🌐 Test Custom Repo / GitHub URL")
         user_repo_input = st.sidebar.text_input(
-            "Paste GitHub URL or Local Path:",
+            "Paste Your GitHub URL:",
             placeholder="e.g. https://github.com/organization/python-repo",
         )
 
