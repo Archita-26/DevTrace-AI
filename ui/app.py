@@ -48,255 +48,10 @@ if "app_mode" not in st.session_state:
 if "studio_subpage" not in st.session_state:
     st.session_state["studio_subpage"] = "⚡ Autonomous Repair Studio"
 
-if "dark_mode" not in st.session_state:
-    st.session_state["dark_mode"] = True  # Default to Honey Gold Dark Mode
-
-is_dark = st.session_state["dark_mode"]
-
 # ==============================================================================
-# Dynamic Honey Gold CSS Engine (Pure Honey Palette: #120C02 to #FFF3C2)
+# Honey Gold Light Theme CSS Engine (Pure Honey Palette: #FAF5E8 to #2B1D00)
 # ==============================================================================
-if is_dark:
-    # 🌙 HONEY GOLD DARK THEME
-    theme_css = """
-    /* Main Dark Background */
-    html, body, [data-testid="stAppViewContainer"], [data-testid="stAppViewBlockContainer"], .stApp, section.main {
-        background: radial-gradient(circle at 12% 15%, #251703 0%, transparent 50%),
-                    radial-gradient(circle at 88% 85%, #2F1E05 0%, transparent 50%),
-                    #120C02 !important;
-        color: #FFF3C2 !important;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    /* Sidebar Dark */
-    [data-testid="stSidebar"], [data-testid="stSidebarContent"] {
-        background: linear-gradient(180deg, #170F03 0%, #1E1404 100%) !important;
-        border-right: 1.5px solid rgba(245, 215, 106, 0.25) !important;
-    }
-    [data-testid="stSidebar"] p,
-    [data-testid="stSidebar"] span,
-    [data-testid="stSidebar"] label,
-    [data-testid="stSidebar"] h1,
-    [data-testid="stSidebar"] h2,
-    [data-testid="stSidebar"] h3 {
-        color: #FFF3C2 !important;
-    }
-
-    /* Comprehensive Dark Selectbox, Dropdowns, Inputs (Eliminates White Box Bug!) */
-    div[data-testid="stSelectbox"] div,
-    div[data-testid="stSelectbox"] > div,
-    div[data-baseweb="select"],
-    div[data-baseweb="select"] > div,
-    div[data-baseweb="select"] div,
-    div[role="combobox"],
-    div[data-baseweb="base-input"],
-    div[data-baseweb="base-input"] > div,
-    div[data-baseweb="base-input"] div,
-    div[data-baseweb="input"],
-    div[data-baseweb="input"] > div,
-    div[data-baseweb="input"] div,
-    div[data-testid="stTextInput"] div,
-    [data-testid="stSidebar"] input {
-        background-color: #241906 !important;
-        border: 1.5px solid #F5D76A !important;
-        color: #FFF3C2 !important;
-        border-radius: 10px !important;
-    }
-    div[data-testid="stSelectbox"] *,
-    div[data-baseweb="select"] *,
-    div[role="combobox"] *,
-    div[data-baseweb="base-input"] *,
-    div[data-testid="stTextInput"] *,
-    [data-testid="stSidebar"] input {
-        color: #FFF3C2 !important;
-        fill: #FFF3C2 !important;
-    }
-    [data-testid="stSidebar"] input::placeholder {
-        color: #B78400 !important;
-        opacity: 0.8 !important;
-    }
-
-    /* Dropdown Menus in Dark Mode */
-    ul[data-testid="stSelectboxVirtualDropdown"],
-    ul[role="listbox"],
-    div[data-baseweb="popover"],
-    div[data-baseweb="popover"] div,
-    div[data-baseweb="menu"] {
-        background-color: #1E1404 !important;
-        border: 1.5px solid #F5D76A !important;
-    }
-    li[role="option"] {
-        background-color: #1E1404 !important;
-        color: #FFF3C2 !important;
-    }
-    li[role="option"] * {
-        color: #FFF3C2 !important;
-    }
-    li[role="option"]:hover, li[role="option"][aria-selected="true"] {
-        background-color: #3D2908 !important;
-        color: #F5D76A !important;
-    }
-
-    /* Standard / Secondary Buttons in Dark Mode (Eliminates White Button with Pale Text!) */
-    div.stButton > button,
-    button[data-testid="baseButton-secondary"],
-    div.stButton > button:not([data-testid="baseButton-primary"]):not([kind="primary"]) {
-        background: #241906 !important;
-        background-color: #241906 !important;
-        color: #FFF3C2 !important;
-        border: 1.5px solid #F5D76A !important;
-        border-radius: 12px !important;
-        font-weight: 600 !important;
-    }
-    div.stButton > button p,
-    div.stButton > button span,
-    div.stButton > button div,
-    button[data-testid="baseButton-secondary"] p,
-    button[data-testid="baseButton-secondary"] span {
-        color: #FFF3C2 !important;
-    }
-    div.stButton > button:hover,
-    button[data-testid="baseButton-secondary"]:hover {
-        background: #3D2908 !important;
-        background-color: #3D2908 !important;
-        border-color: #FFD24D !important;
-        color: #FFFFFF !important;
-    }
-
-    /* Welcome Container (Pure Dark Glass Look) */
-    .welcome-container {
-        max-width: 1080px;
-        margin: 40px auto 25px auto;
-        text-align: center;
-        padding: 50px 48px;
-        background: rgba(35, 24, 5, 0.85);
-        border: 1.5px solid rgba(245, 215, 106, 0.35);
-        border-radius: 28px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(245, 215, 106, 0.08);
-        backdrop-filter: blur(16px);
-    }
-
-    /* Shiny Gold Title */
-    .shiny-gold-title {
-        font-size: 3.6rem;
-        font-weight: 900;
-        letter-spacing: -0.5px;
-        background: linear-gradient(135deg, #FFF3C2 0%, #F5D76A 35%, #FFD24D 70%, #FFF3C2 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        filter: drop-shadow(0 2px 14px rgba(245, 215, 106, 0.4));
-        margin: 0 0 16px 0;
-        line-height: 1.15;
-    }
-
-    .welcome-subtitle {
-        font-size: 1.25rem;
-        color: #F5D76A;
-        line-height: 1.6;
-        max-width: 820px;
-        margin: 0 auto 36px auto;
-        font-weight: 400;
-    }
-
-    /* Feature Cards Dark */
-    .welcome-card {
-        background: rgba(45, 31, 7, 0.7);
-        border: 1.2px solid rgba(245, 215, 106, 0.28);
-        border-radius: 18px;
-        padding: 24px 26px;
-        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .welcome-card:hover {
-        transform: translateY(-3px);
-        border-color: #F5D76A;
-        box-shadow: 0 10px 30px rgba(245, 215, 106, 0.15);
-    }
-    .welcome-card-title {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #FFF3C2;
-        margin-bottom: 8px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .welcome-card-desc {
-        font-size: 0.94rem;
-        color: #E2D7C3;
-        line-height: 1.55;
-        margin: 0;
-    }
-
-    /* Subpage Nav Active Bar in Dark Mode */
-    .subpage-nav-active {
-        border-bottom: 3px solid #F5D76A !important;
-        color: #F5D76A !important;
-    }
-
-    /* Metrics Container Dark */
-    div[data-testid="stMetric"] {
-        background: rgba(45, 31, 7, 0.65) !important;
-        border: 1.2px solid rgba(245, 215, 106, 0.25) !important;
-        border-radius: 14px !important;
-        padding: 16px 20px !important;
-    }
-
-    /* Inline Code Badges in Dark Mode */
-    code:not(pre code) {
-        background-color: #261B07 !important;
-        color: #F5D76A !important;
-        border: 1px solid #7A5200 !important;
-        padding: 3px 8px !important;
-        border-radius: 6px !important;
-        font-weight: 600 !important;
-        font-family: 'Consolas', monospace !important;
-    }
-
-    /* Metric Values */
-    [data-testid="stMetricValue"] {
-        color: #F5D76A !important;
-        font-weight: 800 !important;
-        font-size: 2.2rem !important;
-    }
-    [data-testid="stMetricLabel"] {
-        color: #FFF3C2 !important;
-        font-weight: 600 !important;
-    }
-
-    /* Chat Messages Dark Contrast */
-    [data-testid="stChatMessage"] {
-        background: rgba(42, 29, 6, 0.85) !important;
-        border: 1px solid rgba(245, 215, 106, 0.25) !important;
-        border-radius: 14px !important;
-        color: #FFF3C2 !important;
-    }
-    [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] span, [data-testid="stChatMessage"] li {
-        color: #FFF3C2 !important;
-    }
-    [data-testid="stChatInput"] {
-        background: #1A1204 !important;
-        border: 1.5px solid #F5D76A !important;
-        border-radius: 12px !important;
-    }
-    [data-testid="stChatInput"] textarea {
-        color: #FFF3C2 !important;
-        background: transparent !important;
-    }
-
-    /* Slider Track & Thumb */
-    div[data-baseweb="slider"] div[role="slider"] {
-        background-color: #F5D76A !important;
-        border: 2px solid #7A5200 !important;
-    }
-
-    /* Markdown Text Fallback */
-    h1, h2, h3, h4, h5, p, span, label {
-        color: #FFF3C2;
-    }
-    """
-else:
-    # ☀️ HONEY GOLD LIGHT THEME
-    theme_css = """
+theme_css = """
     /* Main Light Background */
     html, body, [data-testid="stAppViewContainer"], [data-testid="stAppViewBlockContainer"], .stApp, section.main {
         background: radial-gradient(circle at 10% 12%, #FFF9EB 0%, transparent 55%),
@@ -463,6 +218,18 @@ else:
         color: #5C4003;
         line-height: 1.55;
         margin: 0;
+    }
+
+
+    /* Explain & Info Cards Light */
+    .explain-card {
+        background: #FFFFFF;
+        border: 1.5px solid #F5D76A;
+        border-radius: 18px;
+        padding: 22px 26px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 16px rgba(183, 132, 0, 0.08);
+        color: #2B1D00 !important;
     }
 
     /* Subpage Nav Active Bar in Light Mode */
@@ -792,9 +559,9 @@ else:
     # ==========================================================================
     if st.session_state["studio_subpage"] == "⚡ Autonomous Repair Studio":
         # Sidebar Controls
-        st.sidebar.markdown(f"""
+        st.sidebar.markdown("""
         <div style="text-align: center; margin-bottom: 12px;">
-            <h3 style="margin: 0; color: {'#F5D76A' if is_dark else '#2B1D00'}; font-weight: 800;">⚙️ Studio Controls</h3>
+            <h3 style="margin: 0; color: #2B1D00; font-weight: 800;">⚙️ Studio Controls</h3>
         </div>
         """, unsafe_allow_html=True)
 
@@ -832,10 +599,6 @@ else:
             placeholder="e.g. https://github.com/organization/python-repo",
         )
 
-        # Discreet Sidebar Theme Switcher (Direct Native Session Binding)
-        st.sidebar.divider()
-        st.sidebar.toggle("🌙 Honey Dark Mode", key="dark_mode")
-
         # Determine target repository
         selected_repo: Optional[str] = None
         if user_repo_input.strip():
@@ -850,12 +613,12 @@ else:
 
         # If no repository is selected yet, show guided onboarding screen (100% High-Contrast)
         if not selected_repo:
-            header_color = "#F5D76A" if is_dark else "#2B1D00"
-            sub_color = "#FFF3C2" if is_dark else "#4A3200"
-            card_bg = "rgba(45, 31, 7, 0.9)" if is_dark else "#FFFDF7"
-            card_border = "#F5D76A" if is_dark else "#B78400"
-            step_title_color = "#F5D76A" if is_dark else "#2B1D00"
-            step_desc_color = "#FFFFFF" if is_dark else "#4A3200"
+            header_color = "#2B1D00"
+            sub_color = "#4A3200"
+            card_bg = "#FFFDF7"
+            card_border = "#B78400"
+            step_title_color = "#2B1D00"
+            step_desc_color = "#4A3200"
 
             st.markdown(f"""
             <div class="explain-card" style="text-align: center; padding: 45px 32px; margin: 30px auto; max-width: 900px; border: 2px dashed {card_border};">
@@ -966,8 +729,8 @@ else:
                     # AI Root Cause Explanation Card
                     bm_info = BenchmarkManager.get_info(selected_repo)
                     reason_text = bm_info.get("description", "Runtime logic assertion failure.") if bm_info else "Runtime assertion mismatch in target function."
-                    expl_title_color = "#F5D76A" if is_dark else "#2B1D00"
-                    expl_text_color = "#FFF3C2" if is_dark else "#4A3200"
+                    expl_title_color = "#2B1D00"
+                    expl_text_color = "#4A3200"
 
                     st.markdown(f"""
                     <div class="explain-card">
@@ -1275,8 +1038,8 @@ else:
     elif st.session_state["studio_subpage"] == "👥 System Architecture":
         st.subheader("👥 Project Credits & Contributors")
 
-        card_text_primary = "#FFF3C2" if is_dark else "#2B1D00"
-        card_text_secondary = "#F5D76A" if is_dark else "#5A3E00"
+        card_text_primary = "#2B1D00"
+        card_text_secondary = "#5A3E00"
 
         c_tm1, c_tm2, c_tm3 = st.columns(3)
         with c_tm1:
