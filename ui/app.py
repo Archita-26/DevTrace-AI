@@ -75,17 +75,18 @@ theme_css = """
         color: #2B1D00 !important;
     }
 
-    /* Sidebar & Main Inputs, Selectboxes, Dropdowns (Clean White Box, Single Golden Border, Crisp Dark Text & Arrow) */
-    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
-    [data-testid="stSidebar"] div[data-baseweb="base-input"] {
+    /* Sidebar & Main Inputs, Selectboxes, Dropdowns (Single Outer Golden Border + White Box) */
+    div[data-baseweb="select"],
+    div[data-baseweb="input"] {
         background-color: #FFFFFF !important;
         border: 1.5px solid #B78400 !important;
         color: #2B1D00 !important;
         border-radius: 10px !important;
         box-shadow: 0 2px 6px rgba(183, 132, 0, 0.08) !important;
     }
-    [data-testid="stSidebar"] div[data-baseweb="input"] {
-        background-color: #FFFFFF !important;
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="base-input"] {
+        background-color: transparent !important;
         border: none !important;
     }
     div[data-testid="stSelectbox"] span,
