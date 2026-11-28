@@ -82,19 +82,32 @@ if is_dark:
         color: #FFF3C2 !important;
     }
 
-    /* Sidebar Selectbox & Inputs (Dark Honey Box with Crisp Text - Fix for White Box Bug) */
-    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
-    [data-testid="stSidebar"] div[data-baseweb="base-input"] > div,
-    [data-testid="stSidebar"] div[data-baseweb="input"] > div,
+    /* Comprehensive Dark Selectbox, Dropdowns, Inputs (Eliminates White Box Bug!) */
+    div[data-testid="stSelectbox"] div,
+    div[data-testid="stSelectbox"] > div,
+    div[data-baseweb="select"],
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] div,
+    div[role="combobox"],
+    div[data-baseweb="base-input"],
+    div[data-baseweb="base-input"] > div,
+    div[data-baseweb="base-input"] div,
+    div[data-baseweb="input"],
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="input"] div,
+    div[data-testid="stTextInput"] div,
     [data-testid="stSidebar"] input {
         background-color: #241906 !important;
         border: 1.5px solid #F5D76A !important;
         color: #FFF3C2 !important;
         border-radius: 10px !important;
     }
-    [data-testid="stSidebar"] div[data-baseweb="select"] *,
-    [data-testid="stSidebar"] div[data-baseweb="select"] span,
-    [data-testid="stSidebar"] div[data-baseweb="select"] svg {
+    div[data-testid="stSelectbox"] *,
+    div[data-baseweb="select"] *,
+    div[role="combobox"] *,
+    div[data-baseweb="base-input"] *,
+    div[data-testid="stTextInput"] *,
+    [data-testid="stSidebar"] input {
         color: #FFF3C2 !important;
         fill: #FFF3C2 !important;
     }
@@ -107,6 +120,7 @@ if is_dark:
     ul[data-testid="stSelectboxVirtualDropdown"],
     ul[role="listbox"],
     div[data-baseweb="popover"],
+    div[data-baseweb="popover"] div,
     div[data-baseweb="menu"] {
         background-color: #1E1404 !important;
         border: 1.5px solid #F5D76A !important;
@@ -115,9 +129,38 @@ if is_dark:
         background-color: #1E1404 !important;
         color: #FFF3C2 !important;
     }
+    li[role="option"] * {
+        color: #FFF3C2 !important;
+    }
     li[role="option"]:hover, li[role="option"][aria-selected="true"] {
         background-color: #3D2908 !important;
         color: #F5D76A !important;
+    }
+
+    /* Standard / Secondary Buttons in Dark Mode (Eliminates White Button with Pale Text!) */
+    div.stButton > button,
+    button[data-testid="baseButton-secondary"],
+    div.stButton > button:not([data-testid="baseButton-primary"]):not([kind="primary"]) {
+        background: #241906 !important;
+        background-color: #241906 !important;
+        color: #FFF3C2 !important;
+        border: 1.5px solid #F5D76A !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+    }
+    div.stButton > button p,
+    div.stButton > button span,
+    div.stButton > button div,
+    button[data-testid="baseButton-secondary"] p,
+    button[data-testid="baseButton-secondary"] span {
+        color: #FFF3C2 !important;
+    }
+    div.stButton > button:hover,
+    button[data-testid="baseButton-secondary"]:hover {
+        background: #3D2908 !important;
+        background-color: #3D2908 !important;
+        border-color: #FFD24D !important;
+        color: #FFFFFF !important;
     }
 
     /* Welcome Container (Pure Dark Glass Look) */
@@ -127,87 +170,78 @@ if is_dark:
         text-align: center;
         padding: 50px 48px;
         background: rgba(35, 24, 5, 0.85);
-        border: 1.5px solid #F5D76A;
+        border: 1.5px solid rgba(245, 215, 106, 0.35);
         border-radius: 28px;
-        backdrop-filter: blur(18px);
-        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(245, 215, 106, 0.08);
+        backdrop-filter: blur(16px);
     }
 
-    /* Shiny Gold Illuminated Heading */
+    /* Shiny Gold Title */
     .shiny-gold-title {
         font-size: 3.6rem;
         font-weight: 900;
         letter-spacing: -0.5px;
-        background: linear-gradient(135deg, #FFFFFF 0%, #FFF3C2 30%, #F5D76A 65%, #B78400 100%);
+        background: linear-gradient(135deg, #FFF3C2 0%, #F5D76A 35%, #FFD24D 70%, #FFF3C2 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        text-shadow: 0 0 35px rgba(245, 215, 106, 0.4);
+        filter: drop-shadow(0 2px 14px rgba(245, 215, 106, 0.4));
         margin: 0 0 16px 0;
         line-height: 1.15;
     }
 
     .welcome-subtitle {
         font-size: 1.25rem;
-        color: #FFF3C2;
+        color: #F5D76A;
         line-height: 1.6;
         max-width: 820px;
         margin: 0 auto 36px auto;
         font-weight: 400;
     }
 
-    /* Feature Cards */
+    /* Feature Cards Dark */
     .welcome-card {
-        background: rgba(45, 31, 7, 0.85);
-        border: 1.2px solid rgba(245, 215, 106, 0.35);
+        background: rgba(45, 31, 7, 0.7);
+        border: 1.2px solid rgba(245, 215, 106, 0.28);
         border-radius: 18px;
         padding: 24px 26px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .welcome-card:hover {
         transform: translateY(-3px);
         border-color: #F5D76A;
-        box-shadow: 0 12px 30px rgba(245, 215, 106, 0.2);
+        box-shadow: 0 10px 30px rgba(245, 215, 106, 0.15);
     }
     .welcome-card-title {
-        font-size: 1.18rem;
+        font-size: 1.15rem;
         font-weight: 700;
-        color: #F5D76A;
+        color: #FFF3C2;
         margin-bottom: 8px;
         display: flex;
         align-items: center;
         gap: 8px;
     }
     .welcome-card-desc {
-        font-size: 0.95rem;
-        color: #FFFFFF;
+        font-size: 0.94rem;
+        color: #E2D7C3;
         line-height: 1.55;
-        font-weight: 400;
+        margin: 0;
     }
 
-    /* Explain Cards & Step Banners */
-    .explain-card {
-        background: rgba(38, 26, 6, 0.9);
-        border: 1.5px solid #F5D76A;
-        border-radius: 14px;
-        padding: 22px 26px;
-        margin: 16px 0;
-        color: #FFF3C2 !important;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
-    }
-    .flow-step {
-        background: rgba(45, 31, 7, 0.9);
-        color: #FFF3C2;
-        border-radius: 12px;
-        padding: 16px 20px;
-        border-left: 5px solid #F5D76A;
-        margin-bottom: 12px;
-        border-top: 1px solid rgba(245, 215, 106, 0.2);
-        border-right: 1px solid rgba(245, 215, 106, 0.2);
-        border-bottom: 1px solid rgba(245, 215, 106, 0.2);
+    /* Subpage Nav Active Bar in Dark Mode */
+    .subpage-nav-active {
+        border-bottom: 3px solid #F5D76A !important;
+        color: #F5D76A !important;
     }
 
-    /* Inline Code Badges in Dark Mode (Fix for Image 4) */
+    /* Metrics Container Dark */
+    div[data-testid="stMetric"] {
+        background: rgba(45, 31, 7, 0.65) !important;
+        border: 1.2px solid rgba(245, 215, 106, 0.25) !important;
+        border-radius: 14px !important;
+        padding: 16px 20px !important;
+    }
+
+    /* Inline Code Badges in Dark Mode */
     code:not(pre code) {
         background-color: #261B07 !important;
         color: #F5D76A !important;
@@ -229,19 +263,6 @@ if is_dark:
         font-weight: 600 !important;
     }
 
-    /* Secondary Buttons */
-    div.stButton > button[kind="secondary"] {
-        background: rgba(45, 31, 7, 0.85) !important;
-        color: #FFF3C2 !important;
-        border: 1.2px solid rgba(245, 215, 106, 0.4) !important;
-        border-radius: 12px !important;
-        font-weight: 600 !important;
-    }
-    div.stButton > button[kind="secondary"]:hover {
-        border-color: #F5D76A !important;
-        color: #FFFFFF !important;
-    }
-
     /* Chat Messages Dark Contrast */
     [data-testid="stChatMessage"] {
         background: rgba(42, 29, 6, 0.85) !important;
@@ -260,6 +281,12 @@ if is_dark:
     [data-testid="stChatInput"] textarea {
         color: #FFF3C2 !important;
         background: transparent !important;
+    }
+
+    /* Slider Track & Thumb */
+    div[data-baseweb="slider"] div[role="slider"] {
+        background-color: #F5D76A !important;
+        border: 2px solid #7A5200 !important;
     }
 
     /* Markdown Text Fallback */
@@ -293,21 +320,85 @@ else:
         color: #2B1D00 !important;
     }
 
-    /* Sidebar Selectbox & Inputs (Clean White Box with Deep Dark Text) */
-    [data-testid="stSidebar"] div[data-baseweb="select"] > div,
-    [data-testid="stSidebar"] div[data-baseweb="base-input"] > div,
-    [data-testid="stSidebar"] div[data-baseweb="input"] > div,
+    /* Sidebar & Main Inputs, Selectboxes, Dropdowns (Clean White with Deep Dark Text) */
+    div[data-testid="stSelectbox"] div,
+    div[data-testid="stSelectbox"] > div,
+    div[data-baseweb="select"],
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] div,
+    div[role="combobox"],
+    div[data-baseweb="base-input"],
+    div[data-baseweb="base-input"] > div,
+    div[data-baseweb="base-input"] div,
+    div[data-baseweb="input"],
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="input"] div,
+    div[data-testid="stTextInput"] div,
     [data-testid="stSidebar"] input {
         background-color: #FFFFFF !important;
         border: 1.5px solid #B78400 !important;
         color: #2B1D00 !important;
         border-radius: 10px !important;
     }
-    [data-testid="stSidebar"] div[data-baseweb="select"] *,
-    [data-testid="stSidebar"] div[data-baseweb="select"] span,
-    [data-testid="stSidebar"] div[data-baseweb="select"] svg {
+    div[data-testid="stSelectbox"] *,
+    div[data-baseweb="select"] *,
+    div[role="combobox"] *,
+    div[data-baseweb="base-input"] *,
+    div[data-testid="stTextInput"] *,
+    [data-testid="stSidebar"] input {
         color: #2B1D00 !important;
         fill: #2B1D00 !important;
+    }
+    [data-testid="stSidebar"] input::placeholder {
+        color: #7A5200 !important;
+        opacity: 0.8 !important;
+    }
+
+    /* Dropdown Menus in Light Mode */
+    ul[data-testid="stSelectboxVirtualDropdown"],
+    ul[role="listbox"],
+    div[data-baseweb="popover"],
+    div[data-baseweb="popover"] div,
+    div[data-baseweb="menu"] {
+        background-color: #FFFFFF !important;
+        border: 1.5px solid #B78400 !important;
+    }
+    li[role="option"] {
+        background-color: #FFFFFF !important;
+        color: #2B1D00 !important;
+    }
+    li[role="option"] * {
+        color: #2B1D00 !important;
+    }
+    li[role="option"]:hover, li[role="option"][aria-selected="true"] {
+        background-color: #FFF3C2 !important;
+        color: #150E02 !important;
+    }
+
+    /* Standard / Secondary Buttons in Light Mode */
+    div.stButton > button,
+    button[data-testid="baseButton-secondary"],
+    div.stButton > button:not([data-testid="baseButton-primary"]):not([kind="primary"]) {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #2B1D00 !important;
+        border: 1.5px solid #B78400 !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+    }
+    div.stButton > button p,
+    div.stButton > button span,
+    div.stButton > button div,
+    button[data-testid="baseButton-secondary"] p,
+    button[data-testid="baseButton-secondary"] span {
+        color: #2B1D00 !important;
+    }
+    div.stButton > button:hover,
+    button[data-testid="baseButton-secondary"]:hover {
+        background: #FFF9EB !important;
+        background-color: #FFF9EB !important;
+        border-color: #7A5200 !important;
+        color: #120C02 !important;
     }
 
     /* Welcome Container Light */
@@ -359,7 +450,7 @@ else:
         box-shadow: 0 8px 24px rgba(183, 132, 0, 0.15);
     }
     .welcome-card-title {
-        font-size: 1.18rem;
+        font-size: 1.15rem;
         font-weight: 700;
         color: #2B1D00;
         margin-bottom: 8px;
@@ -368,36 +459,28 @@ else:
         gap: 8px;
     }
     .welcome-card-desc {
-        font-size: 0.95rem;
-        color: #4A3200;
+        font-size: 0.94rem;
+        color: #5C4003;
         line-height: 1.55;
-        font-weight: 400;
+        margin: 0;
     }
 
-    /* Explain Cards Light */
-    .explain-card {
-        background: #FFFFFF;
-        border: 1.5px solid #F5D76A;
-        border-radius: 14px;
-        padding: 22px 26px;
-        margin: 16px 0;
-        color: #2B1D00 !important;
-        box-shadow: 0 4px 16px rgba(183, 132, 0, 0.08);
-    }
-    .flow-step {
-        background: #FFFFFF;
-        color: #2B1D00;
-        border-radius: 12px;
-        padding: 16px 20px;
-        border-left: 5px solid #B78400;
-        margin-bottom: 12px;
-        border-top: 1px solid #F5D76A;
-        border-right: 1px solid #F5D76A;
-        border-bottom: 1px solid #F5D76A;
-        box-shadow: 0 3px 10px rgba(183, 132, 0, 0.06);
+    /* Subpage Nav Active Bar in Light Mode */
+    .subpage-nav-active {
+        border-bottom: 3px solid #B78400 !important;
+        color: #7A5200 !important;
     }
 
-    /* Inline Code Badges in Light Mode (Fix for Image 4) */
+    /* Metrics Container Light */
+    div[data-testid="stMetric"] {
+        background: #FFFDF7 !important;
+        border: 1.5px solid #F5D76A !important;
+        border-radius: 14px !important;
+        padding: 16px 20px !important;
+        box-shadow: 0 4px 14px rgba(183, 132, 0, 0.06) !important;
+    }
+
+    /* Inline Code Badges in Light Mode */
     code:not(pre code) {
         background-color: #FFF3C2 !important;
         color: #2B1D00 !important;
@@ -419,20 +502,6 @@ else:
         font-weight: 600 !important;
     }
 
-    /* Secondary Buttons Light */
-    div.stButton > button[kind="secondary"] {
-        background: #FFFFFF !important;
-        color: #4A3200 !important;
-        border: 1.5px solid #E2D7C3 !important;
-        border-radius: 12px !important;
-        font-weight: 600 !important;
-    }
-    div.stButton > button[kind="secondary"]:hover {
-        border-color: #B78400 !important;
-        color: #2B1D00 !important;
-        background: #FFFDF7 !important;
-    }
-
     /* Chat Messages Light Contrast */
     [data-testid="stChatMessage"] {
         background: #FFFFFF !important;
@@ -452,6 +521,12 @@ else:
     [data-testid="stChatInput"] textarea {
         color: #2B1D00 !important;
         background: transparent !important;
+    }
+
+    /* Slider Track & Thumb */
+    div[data-baseweb="slider"] div[role="slider"] {
+        background-color: #B78400 !important;
+        border: 2px solid #7A5200 !important;
     }
 
     /* Markdown Text Fallback */
@@ -500,6 +575,7 @@ common_css = """
     }
 
     /* 5. Primary Glowing Buttons */
+    div.stButton > button[data-testid="baseButton-primary"],
     div.stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #B78400 0%, #D49B00 40%, #F5D76A 100%) !important;
         color: #150E02 !important;
@@ -512,13 +588,21 @@ common_css = """
         transition: all 0.25s ease !important;
         letter-spacing: 0.4px;
     }
+    div.stButton > button[data-testid="baseButton-primary"] p,
+    div.stButton > button[data-testid="baseButton-primary"] span,
+    div.stButton > button[kind="primary"] p,
+    div.stButton > button[kind="primary"] span {
+        color: #150E02 !important;
+        font-weight: 800 !important;
+    }
+    div.stButton > button[data-testid="baseButton-primary"]:hover,
     div.stButton > button[kind="primary"]:hover {
         transform: scale(1.02) !important;
         box-shadow: 0 12px 32px rgba(245, 215, 106, 0.5) !important;
         color: #0A0601 !important;
     }
 
-    /* 6. Universal Code Box Contrast (Distinct Dark Editor in Both Modes - WITHOUT bare code tag) */
+    /* 6. Universal Code Box Contrast (Distinct Dark Editor in Both Modes) */
     .stCodeBlock, div[data-testid="stCodeBlock"], pre {
         background-color: #1A1205 !important;
         border: 1.5px solid #8A6200 !important;
@@ -532,32 +616,65 @@ common_css = """
         line-height: 1.6 !important;
     }
 
-    /* 7. Status Boxes */
+    /* 7. Tabs Styling */
+    button[data-baseweb="tab"] {
+        font-weight: 600 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        border-bottom-color: #F5D76A !important;
+        color: #F5D76A !important;
+    }
+    div[data-baseweb="tab-highlight"] {
+        background-color: #F5D76A !important;
+    }
+
+    /* 8. CRITICAL UNIVERSAL FAIL-SAFE: If ANY container or element has a white background, force text to dark brown/black! */
+    div[style*="background: white"],
+    div[style*="background-color: white"],
+    div[style*="background: #ffffff"],
+    div[style*="background-color: #ffffff"],
+    div[style*="background: #fff"],
+    div[style*="background-color: #fff"],
+    div[style*="background: rgb(255"],
+    div[style*="background-color: rgb(255"],
+    div[style*="background:rgba(255"],
+    div[style*="background-color:rgba(255"] {
+        color: #150E02 !important;
+    }
+    div[style*="background: white"] *,
+    div[style*="background-color: white"] *,
+    div[style*="background: #ffffff"] *,
+    div[style*="background-color: #ffffff"] *,
+    div[style*="background: #fff"] *,
+    div[style*="background-color: #fff"] *,
+    div[style*="background: rgb(255"] *,
+    div[style*="background-color: rgb(255"] *,
+    div[style*="background:rgba(255"] *,
+    div[style*="background-color:rgba(255"] * {
+        color: #150E02 !important;
+    }
+
+    /* 9. Status Boxes */
     .status-box-pass {
-        background: #0E3A20 !important;
-        color: #86EFAC !important;
-        border-left: 6px solid #22C55E;
-        border: 1px solid #16A34A;
-        padding: 18px 22px;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1.5px solid #10B981;
         border-radius: 12px;
+        padding: 16px 20px;
         margin-bottom: 1rem;
         font-size: 1.02rem;
-        box-shadow: 0 4px 15px rgba(34, 197, 94, 0.2);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);
     }
     .status-box-fail {
-        background: #4C1010 !important;
-        color: #FCA5A5 !important;
-        border-left: 6px solid #EF4444;
-        border: 1px solid #DC2626;
-        padding: 18px 22px;
+        background: rgba(239, 68, 68, 0.18);
+        border: 1.5px solid #EF4444;
         border-radius: 12px;
+        padding: 16px 20px;
         margin-bottom: 1rem;
         font-size: 1.02rem;
         box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
     }
 """
 
-# Inject CSS without f-string expression evaluation
 st.markdown("<style>\n" + common_css + "\n" + theme_css + "\n</style>", unsafe_allow_html=True)
 
 
@@ -715,12 +832,9 @@ else:
             placeholder="e.g. https://github.com/organization/python-repo",
         )
 
-        # Discreet Sidebar Theme Switcher (Organized in Settings Area)
+        # Discreet Sidebar Theme Switcher (Direct Native Session Binding)
         st.sidebar.divider()
-        dark_toggle = st.sidebar.toggle("🌙 Honey Dark Mode", value=is_dark, key="sb_theme_toggle")
-        if dark_toggle != is_dark:
-            st.session_state["dark_mode"] = dark_toggle
-            st.rerun()
+        st.sidebar.toggle("🌙 Honey Dark Mode", key="dark_mode")
 
         # Determine target repository
         selected_repo: Optional[str] = None
