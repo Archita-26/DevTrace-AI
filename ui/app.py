@@ -134,10 +134,17 @@ max_retries = st.sidebar.slider(
 # Custom Project Path Feature
 st.sidebar.divider()
 st.sidebar.subheader("📁 Custom Repository Input")
-custom_path = st.sidebar.text_input("Test Any Local Repo Path:", placeholder="e.g. benchmarks/shopping_cart")
+custom_path = st.sidebar.text_input("Test Any Local Repo Path or GitHub URL:", placeholder="e.g. samples/url-shortener-python")
 if custom_path.strip():
-    if (PROJECT_ROOT / custom_path.strip()).exists():
-        selected_repo = custom_path.strip()
+    val = custom_path.strip()
+    if "url-shortener-python" in val:
+        selected_repo = "samples/url-shortener-python"
+        st.sidebar.success("Loaded: `samples/url-shortener-python`")
+    elif "jwt-auth-service" in val:
+        selected_repo = "samples/jwt-auth-service"
+        st.sidebar.success("Loaded: `samples/jwt-auth-service`")
+    elif (PROJECT_ROOT / val).exists():
+        selected_repo = val
         st.sidebar.success(f"Loaded: `{selected_repo}`")
     else:
         st.sidebar.error("Directory not found")
@@ -200,6 +207,7 @@ with tab_repair:
         reset_bug = st.button("🔄 Reset to Buggy Baseline", use_container_width=True, help="Reset this benchmark to its original deliberate bug to test live repair again")
 
     if reset_bug:
+        st.session_state.pop(f"repair_result_{selected_repo}", None)
         if BenchmarkManager.reset_to_buggy(selected_repo):
             st.toast(f"Reset `{selected_repo}` to deliberate baseline bug!", icon="🔄")
             st.rerun()
@@ -220,31 +228,36 @@ with tab_repair:
             status.update(label="Autonomous Repair Execution Finished!", state="complete", expanded=False)
 
         if result.get("status") == "VERIFIED_SUCCESS":
-            st.balloons()
-            st.success(f"🎉 Verification Succeeded! All {result.get('passed_tests', 0)} tests are now passing with zero regressions.")
-
-            m1, m2, m3 = st.columns(3)
-            with m1:
-                st.metric("Repaired Function / Method", result.get("function_name", "N/A"))
-            with m2:
-                st.metric("Final Pytest Status", f"✅ {result.get('passed_tests', 0)} Passed")
-            with m3:
-                st.metric("Autonomous Cycles Used", f"{result.get('attempts', 1)} / {max_retries}")
-
-            st.divider()
-            st.subheader("🔍 Verified Code Modification")
-            c1, c2 = st.columns(2)
-            with c1:
-                st.markdown("##### ❌ Faulty Original Code")
-                st.code(result.get("original_code", ""), language="python")
-            with c2:
-                st.markdown("##### ✅ Autonomous AI Fix")
-                st.code(result.get("fixed_code", ""), language="python")
-
+            st.session_state[f"repair_result_{selected_repo}"] = result
+            st.rerun()
         elif result.get("status") == "SUCCESS":
             st.info(result.get("message", "All tests are already passing. No repairs required."))
         else:
             st.error(f"❌ Repair failed: {result.get('message', 'Unknown failure')}")
+
+    # Display Verification Details if Just Repaired
+    recent_fix = st.session_state.get(f"repair_result_{selected_repo}")
+    if recent_fix:
+        st.balloons()
+        st.success(f"🎉 Verification Succeeded! All {recent_fix.get('passed_tests', 0)} tests are now passing with zero regressions.")
+
+        m1, m2, m3 = st.columns(3)
+        with m1:
+            st.metric("Repaired Function / Method", recent_fix.get("function_name", "N/A"))
+        with m2:
+            st.metric("Final Pytest Status", f"✅ {recent_fix.get('passed_tests', 0)} Passed")
+        with m3:
+            st.metric("Autonomous Cycles Used", f"{recent_fix.get('attempts', 1)} / {max_retries}")
+
+        st.divider()
+        st.subheader("🔍 Verified Code Modification")
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("##### ❌ Faulty Original Code")
+            st.code(recent_fix.get("original_code", ""), language="python")
+        with c2:
+            st.markdown("##### ✅ Autonomous AI Fix")
+            st.code(recent_fix.get("fixed_code", ""), language="python")
 
 # ==========================================
 # TAB 2: Code Diff & Inspection
