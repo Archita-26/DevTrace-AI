@@ -63,9 +63,9 @@ class TaskManager:
 
             # BUG: Uses 'or' instead of 'and' when both criteria are provided
             if status is not None and priority is not None:
-                if match_status or match_priority:
+                if match_status and match_priority:
                     filtered.append(task)
-            elif match_status or match_priority:
+            elif match_status and match_priority:
                 filtered.append(task)
 
         return filtered

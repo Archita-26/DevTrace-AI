@@ -49,7 +49,7 @@ class TicTacToe:
 
         # 4. Check Anti-Diagonal (top-right to bottom-left)
         # BUG: Typo compares board[2][2] instead of board[2][0]
-        if self.board[0][2] != " " and self.board[0][2] == self.board[1][1] == self.board[2][2]:
+        if self.board[0][2] != " " and self.board[0][2] == self.board[1][1] == self.board[2][0]:
             return self.board[0][2]
 
         return None

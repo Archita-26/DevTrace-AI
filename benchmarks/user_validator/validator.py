@@ -47,5 +47,5 @@ def validate_email(email: str) -> bool:
         return False
 
     # BUG: Only allows 2-3 character TLDs, failing valid emails like contact@devtrace.technology
-    pattern = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]{2,3}$"
+    pattern = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$"
     return bool(re.match(pattern, email))

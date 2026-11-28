@@ -53,7 +53,7 @@ class ShoppingCart:
         instead of calculating tax on the discounted subtotal!
         Expected Formula:
             discounted_subtotal = subtotal - (subtotal * (discount_percent / 100))
-            tax = subtotal * tax_rate
+            tax = discounted_subtotal * tax_rate
             total = discounted_subtotal + tax
         """
         subtotal = self.get_subtotal()
@@ -61,6 +61,6 @@ class ShoppingCart:
         discounted_subtotal = subtotal - discount_amount
 
         # BUG: Calculating tax on pre-discount subtotal
-        tax = subtotal * tax_rate
+        tax = discounted_subtotal * tax_rate
 
         return round(discounted_subtotal + tax, 2)
