@@ -215,7 +215,8 @@ TASK:
                     contents=prompt,
                 )
                 raw_text = response.text.strip()
-                fixed_code = self._extract_code_block(raw_text)
+                code_match = re.search(r"```(?:python)?\s*([\s\S]*?)\s*```", raw_text)
+                fixed_code = code_match.group(1).strip() if code_match else raw_text
                 if fixed_code and "def " in fixed_code:
                     return {
                         "success": True,
