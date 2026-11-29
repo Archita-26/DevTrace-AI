@@ -101,6 +101,12 @@ class TestRunner:
                 "traceback": trace.strip(),
             })
 
+        if not all_passed and not failures:
+            failures.append({
+                "test_name": "CollectionOrRuntimeError",
+                "traceback": output[-1500:].strip() if output else "Pytest failed with non-zero exit code.",
+            })
+
         return {
             "success": all_passed,
             "exit_code": returncode,

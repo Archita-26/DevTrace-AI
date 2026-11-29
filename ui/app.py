@@ -373,7 +373,8 @@ common_css = """
         border-radius: 12px !important;
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
     }
-    .stCodeBlock code, div[data-testid="stCodeBlock"] code, pre code {
+    .stCodeBlock code, div[data-testid="stCodeBlock"] code, pre code,
+    .stCodeBlock code span, div[data-testid="stCodeBlock"] code span, pre code span {
         color: #FFF3C2 !important;
         font-family: 'Consolas', 'Fira Code', Monaco, monospace !important;
         font-size: 0.92rem !important;
@@ -845,7 +846,29 @@ else:
                             unsafe_allow_html=True
                         )
                     else:
-                        st.code(content, language="python", line_numbers=True)
+                        if "# BUG:" in content:
+                            lines = content.splitlines()
+                            formatted_lines = []
+                            for idx, line in enumerate(lines, 1):
+                                escaped_line = html.escape(line)
+                                if "# BUG:" in line:
+                                    formatted_lines.append(
+                                        f'<div style="background: rgba(239, 68, 68, 0.35); border-left: 5px solid #EF4444; color: #FCA5A5; padding: 4px 10px; font-weight: 700;">'
+                                        f'<span style="color: #EF4444; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}'
+                                        f'<span style="background: #EF4444; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-left: 12px; font-weight: bold;">🚨 FAULTY LINE</span></div>'
+                                    )
+                                else:
+                                    formatted_lines.append(
+                                        f'<div style="padding: 2px 10px; color: #FFF3C2;">'
+                                        f'<span style="color: #B78400; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}</div>'
+                                    )
+                            code_html = "".join(formatted_lines)
+                            st.markdown(
+                                f'<div style="background-color: #1A1205; border: 1.5px solid #8A6200; border-radius: 10px; padding: 14px; font-family: Consolas, monospace; font-size: 0.9rem; overflow-x: auto; line-height: 1.6;">{code_html}</div>',
+                                unsafe_allow_html=True,
+                            )
+                        else:
+                            st.code(content, language="python", line_numbers=True)
                 else:
                     st.info("No files found in target folder.")
 
@@ -1059,35 +1082,39 @@ else:
         card_text_secondary = "#5A3E00"
 
         c_tm1, c_tm2, c_tm3, c_tm4 = st.columns(4)
+        card_style = "min-height: 112px; display: flex; flex-direction: column; justify-content: center;"
+        name_style = f"margin: 0; color: {card_text_primary}; font-size: 1.15rem; white-space: nowrap;"
+        role_style = f"color: {card_text_secondary}; font-size: 0.9rem; margin: 6px 0 0 0;"
+
         with c_tm1:
             st.markdown(f"""
-            <div class="explain-card" style="border-left: 4px solid #F5D76A;">
-                <h3 style="margin: 0; color: {card_text_primary};">Archita Temre</h3>
-                <p style="color: {card_text_secondary}; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
+            <div class="explain-card" style="border-left: 4px solid #F5D76A; {card_style}">
+                <h3 style="{name_style}">Archita Temre</h3>
+                <p style="{role_style}">Team Member / Developer</p>
             </div>
             """, unsafe_allow_html=True)
 
         with c_tm2:
             st.markdown(f"""
-            <div class="explain-card" style="border-left: 4px solid #B78400;">
-                <h3 style="margin: 0; color: {card_text_primary};">Abhijeet Sharma</h3>
-                <p style="color: {card_text_secondary}; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
+            <div class="explain-card" style="border-left: 4px solid #B78400; {card_style}">
+                <h3 style="{name_style}">Abhijeet Sharma</h3>
+                <p style="{role_style}">Team Member / Developer</p>
             </div>
             """, unsafe_allow_html=True)
 
         with c_tm3:
             st.markdown(f"""
-            <div class="explain-card" style="border-left: 4px solid #D49B00;">
-                <h3 style="margin: 0; color: {card_text_primary};">Jatin Aserkar</h3>
-                <p style="color: {card_text_secondary}; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
+            <div class="explain-card" style="border-left: 4px solid #D49B00; {card_style}">
+                <h3 style="{name_style}">Jatin Aserkar</h3>
+                <p style="{role_style}">Team Member / Developer</p>
             </div>
             """, unsafe_allow_html=True)
 
         with c_tm4:
             st.markdown(f"""
-            <div class="explain-card" style="border-left: 4px solid #7A5200;">
-                <h3 style="margin: 0; color: {card_text_primary};">Himanshu Jain</h3>
-                <p style="color: {card_text_secondary}; font-size: 0.9rem; margin: 4px 0 0 0;">Team Member / Developer</p>
+            <div class="explain-card" style="border-left: 4px solid #7A5200; {card_style}">
+                <h3 style="{name_style}">Himanshu Jain</h3>
+                <p style="{role_style}">Team Member / Developer</p>
             </div>
             """, unsafe_allow_html=True)
 

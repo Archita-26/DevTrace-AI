@@ -55,78 +55,124 @@ class DevTraceOrchestrator:
             return {"status": "SUCCESS", "message": "All tests already pass.", "retries": 0}
 
         print(f"❌ Tests Failed: {initial_test['failed']} failed, {initial_test['passed']} passed.")
-        failure = initial_test["failures"][0] if initial_test.get("failures") else {"test_name": "AssertionFailure", "traceback": initial_test.get("raw_output", "")}
-        failing_test_name = failure["test_name"]
-        traceback_text = failure["traceback"]
-        print(f"   Target Error: {failing_test_name}")
 
-        # Step 2: Localize the culprit file and function
-        print("\n▶ [Step 2/5] Localizing bug using AST and Traceback...")
-        culprit = self._localize_bug(traceback_text, failing_test_name)
-        if not culprit:
-            return {"status": "FAILED", "message": "Could not localize faulty function."}
+        current_test = initial_test
+        repaired_items = []
+        attempted_fns = set()
+        total_attempts = 0
+        max_total_steps = max(len(initial_test.get("failures", [])) * max_retries, max_retries)
 
-        target_file = culprit["file_path"]
-        target_fn = culprit["function_name"]
-        print(f"🎯 Culprit Localized: Function '{target_fn}' in [{target_file}]")
+        while not current_test["success"] and total_attempts < max_total_steps:
+            failures = current_test.get("failures", [])
+            if not failures:
+                break
 
-        # Keep a backup of the original file content for safety
-        original_file_content = Path(target_file).read_text(encoding="utf-8")
+            # Pick first failure whose function hasn't been exhausted yet
+            chosen_failure = None
+            culprit = None
+            for f in failures:
+                cand = self._localize_bug(f.get("traceback", ""), f.get("test_name", ""))
+                if cand and cand["function_name"] not in attempted_fns:
+                    chosen_failure = f
+                    culprit = cand
+                    break
 
-        for attempt in range(1, max_retries + 1):
-            print(f"\n▶ [Step 3/5] Requesting AI fix from Google Gemini (Attempt {attempt}/{max_retries})...")
-            ai_result = self.fix_engine.generate_fix(
-                file_path=target_file,
-                function_name=target_fn,
-                error_traceback=traceback_text,
-            )
+            if not culprit:
+                # Fallback to first failure if all were tried once
+                chosen_failure = failures[0]
+                culprit = self._localize_bug(chosen_failure.get("traceback", ""), chosen_failure.get("test_name", ""))
 
-            if not ai_result["success"]:
-                print(f"❌ AI Fix Generation Error: {ai_result['error']}")
-                continue
+            if not culprit:
+                break
 
-            print("✅ Gemini generated patch successfully.")
+            failing_test_name = chosen_failure.get("test_name", "AssertionFailure")
+            traceback_text = chosen_failure.get("traceback", "")
+            target_file = culprit["file_path"]
+            target_fn = culprit["function_name"]
+            attempted_fns.add(target_fn)
 
-            # Step 4: Apply Patch
-            print("\n▶ [Step 4/5] Applying patch to target file...")
-            patch_applied = self.fix_engine.apply_patch_to_file(
-                file_path=target_file,
-                original_snippet=ai_result["original_code"],
-                fixed_snippet=ai_result["fixed_code"],
-            )
+            print(f"\n🎯 Culprit Localized: Function '{target_fn}' in [{target_file}] (for {failing_test_name})")
+            pre_patch_content = Path(target_file).read_text(encoding="utf-8")
+            prev_passed = current_test.get("passed", 0)
+            fixed_this_fn = False
 
-            if not patch_applied:
-                print("❌ Failed to apply patch snippet to source file.")
-                continue
+            for attempt in range(1, max_retries + 1):
+                total_attempts += 1
+                print(f"▶ Requesting AI fix for '{target_fn}' (Attempt {attempt}/{max_retries})...")
+                ai_result = self.fix_engine.generate_fix(
+                    file_path=target_file,
+                    function_name=target_fn,
+                    error_traceback=traceback_text,
+                )
 
-            print("✅ Patch applied successfully to source code.")
+                if not ai_result["success"]:
+                    print(f"❌ AI Fix Generation Error: {ai_result['error']}")
+                    continue
 
-            # Step 5: Verification Run
-            print("\n▶ [Step 5/5] Re-running tests to verify fix in real-time...")
-            verification = self.test_runner.run()
+                patch_applied = self.fix_engine.apply_patch_to_file(
+                    file_path=target_file,
+                    original_snippet=ai_result["original_code"],
+                    fixed_snippet=ai_result["fixed_code"],
+                )
+                if not patch_applied:
+                    print("❌ Failed to apply patch snippet to source file.")
+                    continue
 
-            if verification["success"]:
-                print(f"\n{'='*55}")
-                print(f"🎉 SUCCESS: Autonomous Fix Verified!")
-                print(f"📊 Results: {verification['passed']} passed, {verification['failed']} failed")
-                print(f"🔧 Repaired Function: {target_fn}")
-                print(f"{'='*55}\n")
-                return {
-                    "status": "VERIFIED_SUCCESS",
-                    "file_path": target_file,
-                    "function_name": target_fn,
-                    "original_code": ai_result["original_code"],
-                    "fixed_code": ai_result["fixed_code"],
-                    "passed_tests": verification["passed"],
-                    "attempts": attempt,
-                }
-            else:
-                print(f"⚠️ Attempt {attempt} failed verification. Tests still failing.")
-                traceback_text = verification["failures"][0]["traceback"]
+                verification = self.test_runner.run()
 
-        # If all retries failed, rollback file to prevent corruption
-        print("\n❌ Max retries reached without passing tests. Rolling back file...")
-        Path(target_file).write_text(original_file_content, encoding="utf-8")
+                if verification["success"] or verification.get("passed", 0) > prev_passed:
+                    print(f"✅ Verified fix for '{target_fn}' ({verification['passed']} passed, {verification['failed']} failed).")
+                    repaired_items.append({
+                        "file_path": target_file,
+                        "function_name": target_fn,
+                        "original_code": ai_result["original_code"],
+                        "fixed_code": ai_result["fixed_code"],
+                    })
+                    current_test = verification
+                    fixed_this_fn = True
+                    break
+                else:
+                    # Roll back only this unsuccessful patch attempt
+                    Path(target_file).write_text(pre_patch_content, encoding="utf-8")
+                    if verification.get("failures"):
+                        traceback_text = verification["failures"][0].get("traceback", traceback_text)
+
+            if not fixed_this_fn:
+                # Could not fix this particular test; stop if no progress possible
+                if len(failures) <= 1:
+                    break
+
+        if current_test["success"] and repaired_items:
+            first_item = repaired_items[0]
+            all_fn_names = ", ".join(item["function_name"] for item in repaired_items)
+            all_orig = "\n\n".join(item["original_code"] for item in repaired_items)
+            all_fixed = "\n\n".join(item["fixed_code"] for item in repaired_items)
+            return {
+                "status": "VERIFIED_SUCCESS",
+                "file_path": first_item["file_path"],
+                "function_name": all_fn_names,
+                "original_code": all_orig,
+                "fixed_code": all_fixed,
+                "passed_tests": current_test["passed"],
+                "attempts": total_attempts,
+            }
+
+        if repaired_items:
+            first_item = repaired_items[0]
+            all_fn_names = ", ".join(item["function_name"] for item in repaired_items)
+            all_orig = "\n\n".join(item["original_code"] for item in repaired_items)
+            all_fixed = "\n\n".join(item["fixed_code"] for item in repaired_items)
+            return {
+                "status": "VERIFIED_SUCCESS" if current_test["passed"] > initial_test["passed"] else "FAILED",
+                "file_path": first_item["file_path"],
+                "function_name": all_fn_names,
+                "original_code": all_orig,
+                "fixed_code": all_fixed,
+                "passed_tests": current_test["passed"],
+                "attempts": total_attempts,
+                "message": f"Repaired {len(repaired_items)} function(s); {current_test['passed']} passed, {current_test['failed']} failed.",
+            }
+
         return {"status": "FAILED", "message": "Failed to verify fix after retries."}
 
     def _localize_bug(self, traceback_text: str, test_name: str) -> Optional[Dict[str, str]]:

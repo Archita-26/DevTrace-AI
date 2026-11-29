@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import textwrap
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any, Optional
 
@@ -231,8 +232,10 @@ Do not include any explanation or extra text. Wrap the corrected code in a ```py
                 role = "User" if msg.get("role") == "user" else "Assistant"
                 recent_turns += f"{role}: {msg.get('content', '')}\n"
 
+        now_str = datetime.now().strftime("%A, %B %d, %Y, %I:%M %p")
         system_context = (
             "You are DevTrace AI Assistant, a friendly, concise, senior software engineering AI.\n"
+            f"Current local date and time: {now_str}.\n"
             "You know all about the DevTrace AI platform (Python AST-based fault localization, pytest closed-loop verification, "
             "Google Gemini patch synthesis, rollback protection, and its 5 benchmark suites: calculator, shopping_cart, "
             "user_validator, tic_tac_toe, task_manager), AND you can also answer general programming, debugging, computer science, "

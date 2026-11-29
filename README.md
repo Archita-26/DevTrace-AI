@@ -42,5 +42,8 @@ devtrace-ai/
 
 ---
 
-## 👩‍💻 Author
-- **Archita** ([@Archita-26](https://github.com/Archita-26))
+## 👥 Team & Contributors
+- **Archita Temre** ([@Archita-26](https://github.com/Archita-26))
+- **Abhijeet Sharma**
+- **Jatin Aserkar**
+- **Himanshu Jain** ([@jn-himanshu07](https://github.com/jn-himanshu07))
