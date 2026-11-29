@@ -28,7 +28,7 @@ load_dotenv()
 class AIFixEngine:
     """Uses Google Gemini LLM to generate targeted bug fixes with deterministic fallback."""
 
-    def __init__(self, api_key: Optional[str] = None, model: str = "gemini-3-flash-preview"):
+    def __init__(self, api_key: Optional[str] = None, model: str = "gemini-3.1-flash-lite"):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
         self.model = model
         self.client = None
@@ -95,7 +95,7 @@ Do not include any explanation or extra text. Wrap the corrected code in a ```py
 """
 
         # 1. Attempt Gemini Generation if client is available
-        models_to_try = [self.model, "gemini-3.8-flash", "gemini-flash-latest"]
+        models_to_try = [self.model, "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.5-flash"]
         if self.client:
             for current_model in models_to_try:
                 try:
@@ -171,6 +171,64 @@ Do not include any explanation or extra text. Wrap the corrected code in a ```py
             )
         return None
 
+    def generate_file_batch_fix(
+        self,
+        file_path: str,
+        failing_functions: list[str],
+        combined_traceback: str,
+    ) -> Dict[str, Any]:
+        """
+        Repairs multiple failing functions in a single source file in ONE Gemini call
+        to avoid free-tier rate limits and dramatically speed up multi-bug repair.
+        """
+        target = Path(file_path)
+        if not target.exists() or not self.client:
+            return {"success": False, "error": "Target file or Gemini client unavailable."}
+
+        original_source = target.read_text(encoding="utf-8")
+        fn_list = ", ".join(failing_functions)
+
+        prompt = f"""You are an autonomous software repair agent for DevTrace AI.
+
+Multiple pytest test cases failed for functions in `{file_path}` ({fn_list}).
+
+FULL SOURCE FILE:
+```python
+{original_source}
+```
+
+PYTEST FAILURE TRACEBACKS:
+```text
+{combined_traceback[:6000]}
+```
+
+TASK:
+1. Fix ONLY the buggy logic in the failing functions ({fn_list}) so ALL pytest assertions pass.
+2. Preserve all function names, signatures, docstrings, and already-passing functions.
+3. Return the COMPLETE corrected Python file wrapped in a single ```python code block with NO extra explanation.
+"""
+        models_to_try = [self.model, "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.5-flash"]
+        for current_model in models_to_try:
+            try:
+                response = self.client.models.generate_content(
+                    model=current_model,
+                    contents=prompt,
+                )
+                raw_text = response.text.strip()
+                fixed_code = self._extract_code_block(raw_text)
+                if fixed_code and "def " in fixed_code:
+                    return {
+                        "success": True,
+                        "original_code": original_source,
+                        "fixed_code": fixed_code,
+                        "error": None,
+                    }
+            except Exception as e:
+                print(f"[AIFixEngine] Batch model {current_model} failed: {e}")
+                continue
+
+        return {"success": False, "error": "Batch patch synthesis failed."}
+
     def apply_patch_to_file(self, file_path: str, original_snippet: str, fixed_snippet: str) -> bool:
         """Applies the generated code fix directly to the target file with indentation awareness."""
         target = Path(file_path)
@@ -245,7 +303,7 @@ Do not include any explanation or extra text. Wrap the corrected code in a ```py
 
         prompt = f"{system_context}\n\nRecent conversation:\n{recent_turns}\nUser: {user_message}\nAssistant:"
 
-        models_to_try = [self.model, "gemini-3.8-flash", "gemini-flash-latest"]
+        models_to_try = [self.model, "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.5-flash"]
         for current_model in models_to_try:
             try:
                 response = self.client.models.generate_content(

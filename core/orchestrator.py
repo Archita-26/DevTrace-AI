@@ -56,6 +56,43 @@ class DevTraceOrchestrator:
 
         print(f"❌ Tests Failed: {initial_test['failed']} failed, {initial_test['passed']} passed.")
 
+        # Fast Batch Mode: When multiple tests fail in the same file, repair in 1 Gemini call
+        initial_failures = initial_test.get("failures", [])
+        if len(initial_failures) > 1:
+            file_to_fns: Dict[str, list] = {}
+            for f in initial_failures:
+                cand = self._localize_bug(f.get("traceback", ""), f.get("test_name", ""))
+                if cand:
+                    fp = cand["file_path"]
+                    file_to_fns.setdefault(fp, [])
+                    if cand["function_name"] not in file_to_fns[fp]:
+                        file_to_fns[fp].append(cand["function_name"])
+
+            if len(file_to_fns) == 1:
+                batch_file, batch_fns = next(iter(file_to_fns.items()))
+                combined_tb = "\n\n".join(f.get("traceback", "") for f in initial_failures)
+                pre_batch_content = Path(batch_file).read_text(encoding="utf-8")
+                print(f"\n⚡ Fast Batch Mode: Repairing {len(batch_fns)} functions in [{batch_file}] in 1 AI call...")
+                batch_res = self.fix_engine.generate_file_batch_fix(batch_file, batch_fns, combined_tb)
+                if batch_res.get("success"):
+                    Path(batch_file).write_text(batch_res["fixed_code"], encoding="utf-8")
+                    batch_verif = self.test_runner.run()
+                    if batch_verif["success"]:
+                        print(f"🎉 Batch Repair Verified! ({batch_verif['passed']} passed, 0 failed)")
+                        return {
+                            "status": "VERIFIED_SUCCESS",
+                            "file_path": batch_file,
+                            "function_name": ", ".join(batch_fns),
+                            "original_code": pre_batch_content,
+                            "fixed_code": batch_res["fixed_code"],
+                            "passed_tests": batch_verif["passed"],
+                            "attempts": 1,
+                        }
+                    elif batch_verif.get("passed", 0) > initial_test.get("passed", 0):
+                        initial_test = batch_verif
+                    else:
+                        Path(batch_file).write_text(pre_batch_content, encoding="utf-8")
+
         current_test = initial_test
         repaired_items = []
         attempted_fns = set()
