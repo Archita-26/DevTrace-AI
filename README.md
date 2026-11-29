@@ -1,5 +1,7 @@
 # DevTrace AI 🔍
 
+> **🚀 Live Deployed App:** [https://devtrace-ai.onrender.com](https://devtrace-ai.onrender.com)
+
 An autonomous software understanding, bug localization, and closed-loop verification assistant for Python projects.
 
 DevTrace AI scans codebases, extracts structural function boundaries using Python's Abstract Syntax Tree (`ast`), localizes failing assertions from `pytest` telemetry, synthesizes targeted repairs with Google Gemini, and verifies every patch in a closed feedback loop with automatic rollback protection.
