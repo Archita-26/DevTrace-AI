@@ -30,6 +30,12 @@ class AIFixEngine:
 
     def __init__(self, api_key: Optional[str] = None, model: str = "gemini-3.1-flash-lite"):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
+        if not self.api_key:
+            try:
+                import streamlit as st
+                self.api_key = st.secrets.get("GEMINI_API_KEY")
+            except Exception:
+                pass
         self.model = model
         self.client = None
         if self.api_key:
