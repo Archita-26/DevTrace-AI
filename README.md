@@ -78,6 +78,6 @@ Paste any of these public URLs into the sidebar's **Paste Your GitHub URL** box 
 
 ## 👥 Team & Contributors
 - **Archita Temre** ([@Archita-26](https://github.com/Archita-26))
-- **Abhijeet Sharma**
-- **Jatin Aserkar**
+- **Abhijeet Sharma** ([@abhijeetsharma77](https://github.com/abhijeetsharma77))
+- **Jatin Aserkar** ([@jatinaserkar](https://github.com/jatinaserkar))
 - **Himanshu Jain** ([@jn-himanshu07](https://github.com/jn-himanshu07))
