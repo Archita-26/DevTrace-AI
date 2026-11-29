@@ -27,7 +27,7 @@ load_dotenv()
 class AIFixEngine:
     """Uses Google Gemini LLM to generate targeted bug fixes with deterministic fallback."""
 
-    def __init__(self, api_key: Optional[str] = None, model: str = "gemini-2.5-flash"):
+    def __init__(self, api_key: Optional[str] = None, model: str = "gemini-3-flash-preview"):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
         self.model = model
         self.client = None
@@ -94,7 +94,7 @@ Do not include any explanation or extra text. Wrap the corrected code in a ```py
 """
 
         # 1. Attempt Gemini Generation if client is available
-        models_to_try = [self.model, "gemini-2.0-flash", "gemini-1.5-flash"]
+        models_to_try = [self.model, "gemini-3.8-flash", "gemini-flash-latest"]
         if self.client:
             for current_model in models_to_try:
                 try:
@@ -215,3 +215,43 @@ Do not include any explanation or extra text. Wrap the corrected code in a ```py
             return False
         except Exception:
             return False
+
+    def chat(self, user_message: str, history: Optional[list] = None) -> Optional[str]:
+        """
+        Conversational AI assistant powered by Google Gemini.
+        Handles both DevTrace AI architecture/benchmark queries and general software/coding questions.
+        Returns None if Gemini is unavailable so the caller can fall back gracefully.
+        """
+        if not self.client:
+            return None
+
+        recent_turns = ""
+        if history:
+            for msg in history[-6:]:
+                role = "User" if msg.get("role") == "user" else "Assistant"
+                recent_turns += f"{role}: {msg.get('content', '')}\n"
+
+        system_context = (
+            "You are DevTrace AI Assistant, a friendly, concise, senior software engineering AI.\n"
+            "You know all about the DevTrace AI platform (Python AST-based fault localization, pytest closed-loop verification, "
+            "Google Gemini patch synthesis, rollback protection, and its 5 benchmark suites: calculator, shopping_cart, "
+            "user_validator, tic_tac_toe, task_manager), AND you can also answer general programming, debugging, computer science, "
+            "or conversational questions naturally like a helpful AI assistant.\n"
+            "Keep answers clear, well-structured, and accurate."
+        )
+
+        prompt = f"{system_context}\n\nRecent conversation:\n{recent_turns}\nUser: {user_message}\nAssistant:"
+
+        models_to_try = [self.model, "gemini-3.8-flash", "gemini-flash-latest"]
+        for current_model in models_to_try:
+            try:
+                response = self.client.models.generate_content(
+                    model=current_model,
+                    contents=prompt,
+                )
+                if response and response.text:
+                    return response.text.strip()
+            except Exception:
+                continue
+
+        return None

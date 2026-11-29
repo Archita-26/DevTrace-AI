@@ -654,108 +654,134 @@ else:
             with tab_repair:
                 st.subheader(f"Current Target: `{selected_repo}`")
 
-                # Dynamic Status Evaluation
-                runner = TestRunner(selected_repo)
-                baseline = runner.run()
+                # Language & Test-Suite Guard (handles non-Python repositories cleanly)
+                target_abs = Path(selected_repo)
+                if not target_abs.is_absolute():
+                    target_abs = PROJECT_ROOT / selected_repo
 
-                col_stat1, col_stat2 = st.columns([3, 1])
-                with col_stat1:
-                    if baseline["success"]:
+                ignore_dirs = {".git", ".venv", "venv", "__pycache__", "node_modules", ".pytest_cache"}
+                all_files = [
+                    p for p in target_abs.rglob("*")
+                    if p.is_file() and not any(part in ignore_dirs for part in p.parts)
+                ] if target_abs.exists() else []
+                py_files = [p for p in all_files if p.suffix == ".py"]
+
+                if not py_files:
+                    other_exts = sorted({p.suffix for p in all_files if p.suffix})[:5]
+                    ext_text = ", ".join(f"`{e}`" for e in other_exts) if other_exts else "non-Python files"
+                    st.warning(
+                        f"⚠️ **Unsupported Language Detected:** No Python (`.py`) source files were found in `{selected_repo}` "
+                        f"(detected: {ext_text}). DevTrace AI currently supports **Python** codebases using deterministic `ast` parsing and `pytest` verification."
+                    )
+                else:
+                    # Dynamic Status Evaluation
+                    runner = TestRunner(selected_repo)
+                    baseline = runner.run()
+
+                    if baseline["passed"] == 0 and baseline["failed"] == 0:
+                        st.warning(
+                            "⚠️ **No Pytest Suite Detected:** Python files were found, but no `pytest` test cases (`test_*.py`) "
+                            "were collected. Add a `pytest` suite to run closed-loop autonomous repair."
+                        )
+
+                    col_stat1, col_stat2 = st.columns([3, 1])
+                    with col_stat1:
+                        if baseline["success"]:
+                            st.markdown(f"""
+                            <div class="status-box-pass">
+                                <b>✅ Status: All Tests Passing ({baseline['passed']} / {baseline['passed']})</b><br>
+                                Codebase is certified verified and error-free!
+                            </div>
+                            """, unsafe_allow_html=True)
+                        else:
+                            first_fail = baseline["failures"][0] if baseline["failures"] else {"test_name": "AssertionError", "traceback": ""}
+                            st.markdown(f"""
+                            <div class="status-box-fail">
+                                <b>❌ Baseline Status: Failing Test Detected!</b><br>
+                                <b>Failing Assertion:</b> <code>{first_fail['test_name']}</code><br>
+                                <b>Telemetry:</b> {baseline['passed']} passed, {baseline['failed']} failed
+                            </div>
+                            """, unsafe_allow_html=True)
+
+                    with col_stat2:
+                        st.metric("Total Test Suite Size", baseline["passed"] + baseline["failed"])
+
+                    # Action Buttons
+                    st.write("")
+                    col_act1, col_act2 = st.columns([3, 1])
+                    with col_act1:
+                        start_repair = st.button("⚡ Run Autonomous Closed-Loop Repair", type="primary", use_container_width=True)
+                    with col_act2:
+                        reset_bug = st.button("🔄 Reset to Buggy Baseline", use_container_width=True, help="Reset to deliberate bug to test live repair again")
+
+                    if reset_bug:
+                        st.session_state.pop(f"repair_result_{selected_repo}", None)
+                        if BenchmarkManager.reset_to_buggy(selected_repo):
+                            st.toast(f"Reset `{selected_repo}` to baseline bug!", icon="🔄")
+                            st.rerun()
+                        else:
+                            st.toast("Custom repos cannot be auto-reset.", icon="⚠️")
+
+                    if start_repair:
+                        with st.status("Executing DevTrace AI Closed-Loop Repair Pipeline...", expanded=True) as status:
+                            st.write("▶ [1/5] Running initial pytest suite & capturing runtime assertion failures...")
+                            orchestrator = DevTraceOrchestrator(selected_repo)
+                        
+                            st.write("▶ [2/5] Inspecting AST syntax tree to localize faulty function boundaries...")
+                            st.write("▶ [3/5] Querying Google Gemini AI for minimal targeted code repair...")
+                            st.write("▶ [4/5] Applying synthesized patch to source file...")
+                            st.write("▶ [5/5] Re-executing pytest in background for runtime verification...")
+                        
+                            result = orchestrator.run_repair_loop(max_retries=max_retries)
+                            status.update(label="Autonomous Repair Execution Finished!", state="complete", expanded=False)
+
+                        if result.get("status") == "VERIFIED_SUCCESS":
+                            st.session_state[f"repair_result_{selected_repo}"] = result
+                            st.rerun()
+                        elif result.get("status") == "SUCCESS":
+                            st.info(result.get("message", "All tests are already passing. No repairs required."))
+                        else:
+                            st.error(f"❌ Repair failed: {result.get('message', 'Unknown failure')}")
+
+                    # Display Verification Output & AI Root Cause Explainer
+                    recent_fix = st.session_state.get(f"repair_result_{selected_repo}")
+                    if recent_fix:
+                        st.balloons()
+                        st.success(f"🎉 Verification Succeeded! All {recent_fix.get('passed_tests', 0)} tests are now passing with zero regressions.")
+
+                        # AI Root Cause Explanation Card
+                        bm_info = BenchmarkManager.get_info(selected_repo)
+                        reason_text = bm_info.get("description", "Runtime logic assertion failure.") if bm_info else "Runtime assertion mismatch in target function."
+                        expl_title_color = "#2B1D00"
+                        expl_text_color = "#4A3200"
+
                         st.markdown(f"""
-                        <div class="status-box-pass">
-                            <b>✅ Status: All Tests Passing ({baseline['passed']} / {baseline['passed']})</b><br>
-                            Codebase is certified verified and error-free!
+                        <div class="explain-card">
+                            <b style="color: {expl_title_color}; font-size: 1.08rem;">💡 AI Root-Cause & Patch Explanation:</b><br>
+                            <ul style="margin: 8px 0 0 0; color: {expl_text_color}; font-size: 0.95rem; line-height: 1.6;">
+                                <li><b>Root Cause:</b> {reason_text}</li>
+                                <li><b>Autonomous Resolution:</b> Replaced faulty logic in <code>{recent_fix.get('function_name', 'target function')}</code> with certified implementation satisfying test assertions.</li>
+                            </ul>
                         </div>
                         """, unsafe_allow_html=True)
-                    else:
-                        first_fail = baseline["failures"][0] if baseline["failures"] else {"test_name": "AssertionError", "traceback": ""}
-                        st.markdown(f"""
-                        <div class="status-box-fail">
-                            <b>❌ Baseline Status: Failing Test Detected!</b><br>
-                            <b>Failing Assertion:</b> <code>{first_fail['test_name']}</code><br>
-                            <b>Telemetry:</b> {baseline['passed']} passed, {baseline['failed']} failed
-                        </div>
-                        """, unsafe_allow_html=True)
 
-                with col_stat2:
-                    st.metric("Total Test Suite Size", baseline["passed"] + baseline["failed"])
+                        m1, m2, m3 = st.columns(3)
+                        with m1:
+                            st.metric("Repaired Function / Method", recent_fix.get("function_name", "N/A"))
+                        with m2:
+                            st.metric("Final Pytest Status", f"✅ {recent_fix.get('passed_tests', 0)} Passed")
+                        with m3:
+                            st.metric("Autonomous Cycles Used", f"{recent_fix.get('attempts', 1)} / {max_retries}")
 
-                # Action Buttons
-                st.write("")
-                col_act1, col_act2 = st.columns([3, 1])
-                with col_act1:
-                    start_repair = st.button("⚡ Run Autonomous Closed-Loop Repair", type="primary", use_container_width=True)
-                with col_act2:
-                    reset_bug = st.button("🔄 Reset to Buggy Baseline", use_container_width=True, help="Reset to deliberate bug to test live repair again")
-
-                if reset_bug:
-                    st.session_state.pop(f"repair_result_{selected_repo}", None)
-                    if BenchmarkManager.reset_to_buggy(selected_repo):
-                        st.toast(f"Reset `{selected_repo}` to baseline bug!", icon="🔄")
-                        st.rerun()
-                    else:
-                        st.toast("Custom repos cannot be auto-reset.", icon="⚠️")
-
-                if start_repair:
-                    with st.status("Executing DevTrace AI Closed-Loop Repair Pipeline...", expanded=True) as status:
-                        st.write("▶ [1/5] Running initial pytest suite & capturing runtime assertion failures...")
-                        orchestrator = DevTraceOrchestrator(selected_repo)
-                        
-                        st.write("▶ [2/5] Inspecting AST syntax tree to localize faulty function boundaries...")
-                        st.write("▶ [3/5] Querying Google Gemini AI for minimal targeted code repair...")
-                        st.write("▶ [4/5] Applying synthesized patch to source file...")
-                        st.write("▶ [5/5] Re-executing pytest in background for runtime verification...")
-                        
-                        result = orchestrator.run_repair_loop(max_retries=max_retries)
-                        status.update(label="Autonomous Repair Execution Finished!", state="complete", expanded=False)
-
-                    if result.get("status") == "VERIFIED_SUCCESS":
-                        st.session_state[f"repair_result_{selected_repo}"] = result
-                        st.rerun()
-                    elif result.get("status") == "SUCCESS":
-                        st.info(result.get("message", "All tests are already passing. No repairs required."))
-                    else:
-                        st.error(f"❌ Repair failed: {result.get('message', 'Unknown failure')}")
-
-                # Display Verification Output & AI Root Cause Explainer
-                recent_fix = st.session_state.get(f"repair_result_{selected_repo}")
-                if recent_fix:
-                    st.balloons()
-                    st.success(f"🎉 Verification Succeeded! All {recent_fix.get('passed_tests', 0)} tests are now passing with zero regressions.")
-
-                    # AI Root Cause Explanation Card
-                    bm_info = BenchmarkManager.get_info(selected_repo)
-                    reason_text = bm_info.get("description", "Runtime logic assertion failure.") if bm_info else "Runtime assertion mismatch in target function."
-                    expl_title_color = "#2B1D00"
-                    expl_text_color = "#4A3200"
-
-                    st.markdown(f"""
-                    <div class="explain-card">
-                        <b style="color: {expl_title_color}; font-size: 1.08rem;">💡 AI Root-Cause & Patch Explanation:</b><br>
-                        <ul style="margin: 8px 0 0 0; color: {expl_text_color}; font-size: 0.95rem; line-height: 1.6;">
-                            <li><b>Root Cause:</b> {reason_text}</li>
-                            <li><b>Autonomous Resolution:</b> Replaced faulty logic in <code>{recent_fix.get('function_name', 'target function')}</code> with certified implementation satisfying test assertions.</li>
-                        </ul>
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                    m1, m2, m3 = st.columns(3)
-                    with m1:
-                        st.metric("Repaired Function / Method", recent_fix.get("function_name", "N/A"))
-                    with m2:
-                        st.metric("Final Pytest Status", f"✅ {recent_fix.get('passed_tests', 0)} Passed")
-                    with m3:
-                        st.metric("Autonomous Cycles Used", f"{recent_fix.get('attempts', 1)} / {max_retries}")
-
-                    st.divider()
-                    st.subheader("🔍 Verified Code Modification")
-                    c1, c2 = st.columns(2)
-                    with c1:
-                        st.markdown("##### ❌ Faulty Original Code")
-                        st.code(recent_fix.get("original_code", ""), language="python")
-                    with c2:
-                        st.markdown("##### ✅ Autonomous AI Fix")
-                        st.code(recent_fix.get("fixed_code", ""), language="python")
+                        st.divider()
+                        st.subheader("🔍 Verified Code Modification")
+                        c1, c2 = st.columns(2)
+                        with c1:
+                            st.markdown("##### ❌ Faulty Original Code")
+                            st.code(recent_fix.get("original_code", ""), language="python")
+                        with c2:
+                            st.markdown("##### ✅ Autonomous AI Fix")
+                            st.code(recent_fix.get("fixed_code", ""), language="python")
 
             # ----------------------------------------------------
             # TAB 2: Live Code Diff & Highlighting
@@ -1012,17 +1038,11 @@ else:
                             "**Certified Fix:** Replaced with multi-level domain regex: `pattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+$'`."
                         )
                     else:
-                        # Fallback query to Gemini live if client is available
+                        # General & Technical AI Assistant powered by Google Gemini
                         fix_eng = AIFixEngine()
-                        if fix_eng.client:
-                            try:
-                                gemini_ans = fix_eng.client.models.generate_content(
-                                    model="gemini-2.5-flash",
-                                    contents=f"You are the senior technical assistant for DevTrace AI, an autonomous software debugging tool. Answer this technical question concisely with code snippets where helpful: {user_prompt}",
-                                )
-                                response_text = gemini_ans.text.strip()
-                            except Exception:
-                                response_text = f"DevTrace AI operates on Python codebases with Pytest suites. Regarding your query: '{user_prompt}', our pipeline deterministically isolates AST scopes and verifies repairs via runtime subprocesses."
+                        gemini_reply = fix_eng.chat(user_prompt, st.session_state["chat_history"])
+                        if gemini_reply:
+                            response_text = gemini_reply
                         else:
                             response_text = f"DevTrace AI operates on Python codebases with Pytest suites. Regarding your query: '{user_prompt}', our pipeline deterministically isolates AST scopes and verifies repairs via runtime subprocesses."
 
