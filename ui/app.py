@@ -846,7 +846,50 @@ else:
                             unsafe_allow_html=True
                         )
                     else:
-                        if "# BUG:" in content:
+                        repair_res = st.session_state.get(f"repair_result_{selected_repo}")
+                        repaired_this_file = (
+                            repair_res
+                            and repair_res.get("status") == "VERIFIED_SUCCESS"
+                            and Path(repair_res.get("file_path", "")).name == chosen_file
+                        )
+
+                        if repaired_this_file:
+                            orig_lines_set = {l.strip() for l in repair_res.get("original_code", "").splitlines() if l.strip()}
+                            st.markdown(f"""
+                            <div style="background-color: #0E3A20; border-left: 5px solid #22C55E; border: 1px solid #16A34A; color: #86EFAC; padding: 14px 18px; border-radius: 8px; margin-bottom: 14px;">
+                                <b style="font-size: 1.05rem;">✅ Verified Fix in <code>{chosen_file}</code>:</b><br>
+                                <span style="font-size: 0.95rem;">Synthesized patch applied and verified with 100% passing tests!</span>
+                            </div>
+                            """, unsafe_allow_html=True)
+
+                            lines = content.splitlines()
+                            formatted_lines = []
+                            for idx, line in enumerate(lines, 1):
+                                escaped_line = html.escape(line)
+                                stripped = line.strip()
+                                if stripped and stripped not in orig_lines_set and not stripped.startswith(("#", "\"\"\"", "'''")):
+                                    formatted_lines.append(
+                                        f'<div style="background: rgba(34, 197, 94, 0.35); border-left: 5px solid #22C55E; color: #86EFAC; padding: 4px 10px; font-weight: 700;">'
+                                        f'<span style="color: #22C55E; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}'
+                                        f'<span style="background: #22C55E; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-left: 12px; font-weight: bold;">✅ REPAIRED LINE</span></div>'
+                                    )
+                                else:
+                                    formatted_lines.append(
+                                        f'<div style="padding: 2px 10px; color: #FFF3C2;">'
+                                        f'<span style="color: #B78400; margin-right: 14px; user-select: none;">{idx:3d} |</span>{escaped_line}</div>'
+                                    )
+                            code_html = "".join(formatted_lines)
+                            st.markdown(
+                                f'<div style="background-color: #1A1205; border: 1.5px solid #8A6200; border-radius: 10px; padding: 14px; font-family: Consolas, monospace; font-size: 0.9rem; overflow-x: auto; line-height: 1.6;">{code_html}</div>',
+                                unsafe_allow_html=True,
+                            )
+                        elif "# BUG:" in content:
+                            st.markdown(f"""
+                            <div style="background-color: #4C1010; border-left: 5px solid #EF4444; border: 1px solid #DC2626; color: #FCA5A5; padding: 14px 18px; border-radius: 8px; margin-bottom: 14px;">
+                                <b style="font-size: 1.05rem;">🚨 Faulty Logic Detected in <code>{chosen_file}</code>:</b><br>
+                                <span style="font-size: 0.95rem;">Run Autonomous Closed-Loop Repair to localize and fix all failing functions.</span>
+                            </div>
+                            """, unsafe_allow_html=True)
                             lines = content.splitlines()
                             formatted_lines = []
                             for idx, line in enumerate(lines, 1):
