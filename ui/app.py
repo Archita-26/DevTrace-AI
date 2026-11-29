@@ -720,8 +720,15 @@ else:
                         if BenchmarkManager.reset_to_buggy(selected_repo):
                             st.toast(f"Reset `{selected_repo}` to baseline bug!", icon="🔄")
                             st.rerun()
+                        elif (target_abs / ".git").exists():
+                            try:
+                                subprocess.run(["git", "checkout", "--", "."], cwd=str(target_abs), check=True, capture_output=True)
+                                st.toast(f"Reset `{selected_repo}` to original GitHub baseline!", icon="🔄")
+                                st.rerun()
+                            except Exception as e:
+                                st.toast(f"Reset failed: {e}", icon="⚠️")
                         else:
-                            st.toast("Custom repos cannot be auto-reset.", icon="⚠️")
+                            st.toast("Custom non-git folder cannot be auto-reset.", icon="⚠️")
 
                     if start_repair:
                         with st.status("Executing DevTrace AI Closed-Loop Repair Pipeline...", expanded=True) as status:
